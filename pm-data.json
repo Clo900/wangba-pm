@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:49:05.309Z",
+  "updatedAt": "2026-12-28T15:49:50.436Z",
   "phases": [
     {
       "id": "p-review",
@@ -49,7 +49,7 @@
       "days": 10,
       "progress": 0,
       "status": "未开始",
-      "note": ""
+      "note": "确定所有报价，包括线材、人工，约装修公司三方开会。"
     }
   ],
   "auth": {
