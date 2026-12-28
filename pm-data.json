@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:50:42.583Z",
+  "updatedAt": "2026-12-28T15:50:47.385Z",
   "phases": [
     {
       "id": "p-review",
@@ -38,7 +38,9 @@
       "id": "imy7gb4gj2yl7",
       "phaseId": "p-review",
       "name": "电脑设备对接",
-      "owners": [],
+      "owners": [
+        "徐亦弛"
+      ],
       "priority": "高",
       "start": "2026-12-29",
       "days": 2,
