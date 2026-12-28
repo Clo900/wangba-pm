@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:54:25.733Z",
+  "updatedAt": "2026-12-28T15:56:41.950Z",
   "phases": [
     {
       "id": "p-review",
@@ -87,13 +87,15 @@
       "id": "imy7gjp6t728h",
       "phaseId": "p-review",
       "name": "电竞椅考察",
-      "owners": [],
+      "owners": [
+        "徐亦弛"
+      ],
       "priority": "中",
       "start": "2026-12-30",
       "days": 15,
       "progress": 0,
-      "status": "未开始",
-      "note": ""
+      "status": "挂起",
+      "note": "确认合作哪家品牌，需要去杭州线下确认"
     }
   ],
   "auth": {
