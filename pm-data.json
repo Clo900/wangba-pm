@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:49:50.436Z",
+  "updatedAt": "2026-12-28T15:50:15.169Z",
   "phases": [
     {
       "id": "p-review",
@@ -13,7 +13,14 @@
     "徐亦弛",
     "店长"
   ],
-  "markers": [],
+  "markers": [
+    {
+      "id": "mkmy7gebup460s",
+      "date": "2026-12-30",
+      "title": "电脑设备对接",
+      "note": "细聊价格"
+    }
+  ],
   "items": [
     {
       "id": "imy7g7dxe189c",
