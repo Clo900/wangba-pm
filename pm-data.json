@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:44:48.219Z",
+  "updatedAt": "2026-12-28T15:44:51.266Z",
   "phases": [
     {
       "id": "p-review",
@@ -14,7 +14,20 @@
     "店长"
   ],
   "markers": [],
-  "items": [],
+  "items": [
+    {
+      "id": "imy7g7dxe189c",
+      "phaseId": "p-review",
+      "name": "新风空调对接方案",
+      "owners": [],
+      "priority": "中",
+      "start": "2026-12-28",
+      "days": 3,
+      "progress": 0,
+      "status": "未开始",
+      "note": ""
+    }
+  ],
   "auth": {
     "editHash": ""
   }
