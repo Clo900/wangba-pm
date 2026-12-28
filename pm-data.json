@@ -1,13 +1,8 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:43:42.227Z",
+  "updatedAt": "2026-12-28T15:43:44.262Z",
   "phases": [
-    {
-      "id": "p-soft",
-      "name": "试营业（D1–D7，日期待排）",
-      "color": 7
-    },
     {
       "id": "p-review",
       "name": "开业后复盘（90 天）",
