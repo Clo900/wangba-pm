@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:48:26.740Z",
+  "updatedAt": "2026-12-28T15:49:05.309Z",
   "phases": [
     {
       "id": "p-review",
@@ -38,6 +38,18 @@
       "progress": 0,
       "status": "未开始",
       "note": "29确认所有方案报价比对，30日下午约三家碰头"
+    },
+    {
+      "id": "imy7gcty53vh7",
+      "phaseId": "p-review",
+      "name": "网维对接",
+      "owners": [],
+      "priority": "中",
+      "start": "2026-12-30",
+      "days": 10,
+      "progress": 0,
+      "status": "未开始",
+      "note": ""
     }
   ],
   "auth": {
