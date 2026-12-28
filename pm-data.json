@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T00:00:00+08:00",
+  "updatedAt": "2026-12-28T15:21:17.709Z",
   "phases": [
     {
       "id": "p-market",
@@ -58,7 +58,20 @@
     "店长"
   ],
   "markers": [],
-  "items": [],
+  "items": [
+    {
+      "id": "imy7fd37x15d7",
+      "phaseId": "p-market",
+      "name": "部署验证 · 稍后自动删除",
+      "owners": [],
+      "priority": "中",
+      "start": "",
+      "days": 1,
+      "progress": 0,
+      "status": "未开始",
+      "note": ""
+    }
+  ],
   "auth": {
     "editHash": ""
   }
