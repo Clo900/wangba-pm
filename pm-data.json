@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:52:45.756Z",
+  "updatedAt": "2026-12-28T15:53:07.643Z",
   "phases": [
     {
       "id": "p-review",
@@ -74,7 +74,7 @@
       "phaseId": "p-review",
       "name": "桌子确定合同方案",
       "owners": [],
-      "priority": "中",
+      "priority": "低",
       "start": "2026-12-28",
       "days": 20,
       "progress": 0,
