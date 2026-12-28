@@ -1,0 +1,2882 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>网吧筹备 · PM 进度排期</title>
+<style>
+/* ===== 基础（沿用总览页风格） ===== */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f3f6f6;color:#16323c;font:15px/1.72 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+body.modal-open{overflow:hidden}
+main{width:min(1180px,94%);margin:0 auto 54px}
+header,nav,.line{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+header{padding:23px 0;justify-content:space-between;font-size:14px;color:#49646b}
+header b{color:#057364;letter-spacing:2px}
+a{color:#00665e;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+a:hover{color:#bb5914}
+section,.hero{border:1px solid #dbe4e4;background:#fff;border-radius:15px;padding:clamp(15px,3vw,32px);margin-bottom:18px}
+.hero{background:#102f3b;color:#fff;border:0}
+.hero a,.hero small{color:#96edd1}
+.hero p{color:#d5e6e6;margin:8px 0}
+h1,h2,h3,p{margin:0 0 12px}
+h1{font-size:clamp(26px,4vw,39px);letter-spacing:1px;line-height:1.3}
+h2{font-size:21px;margin-bottom:14px}
+h3{font-size:17px;margin-top:18px}
+small,.muted,footer{color:#4e6a71;font-size:14px}
+small{letter-spacing:1px;font-weight:bold;display:block;margin-bottom:9px}
+nav{margin:15px 0}
+li{margin:.35em 0}
+footer{padding:10px 0}
+summary{cursor:pointer;font-weight:bold;color:#08645c}
+
+/* ===== 顶部统计条 ===== */
+.statbar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;background:#e8f5f1;border-radius:10px;padding:9px 14px;margin-bottom:14px;font-size:13px;color:#164f4b}
+.statbar span{white-space:nowrap}
+.statbar em{font-style:normal;color:#3d6a66;margin-right:5px}
+.statbar b{font-size:16px}
+.statbar b.bad{color:#b23a2e}
+button{cursor:pointer;background:#fff;color:#0a6059;border:1px solid #abc3c4;border-radius:7px;padding:6px 12px;font:inherit;line-height:1.5}
+button:hover,button.on{background:#00695f;color:#fff;border-color:#00695f}
+button.primary{background:#057364;color:#fff;border-color:#057364}
+button.primary:hover{background:#00695f}
+button.danger{color:#a63226;border-color:#e0b4ae}
+button.danger:hover{background:#b23a2e;color:#fff;border-color:#b23a2e}
+button.ghost{background:transparent}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;border-radius:7px;padding:6px 10px;border:1px solid #abc3c4;background:#fff;color:#005f89;width:100%;min-width:0}
+textarea{resize:vertical;color:#16323c}
+input[readonly]{background:#f2f6f6;color:#4e6a71}
+input[type=checkbox]{width:auto;accent-color:#057364}
+input[type=range]{padding:0;accent-color:#057364}
+
+/* ===== 顶部与状态 ===== */
+.hright{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 12px;border-radius:999px;border:1px solid #abc3c4;background:#fff;color:#49646b;cursor:pointer;white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.local{background:#eef2f2;color:#49646b}
+.pill.dirty{background:#fff4dd;color:#8a5200;border-color:#e2b96a}
+.pill.publishing,.pill.ready{background:#e6effa;color:#245a96;border-color:#9cbde0}
+.pill.synced{background:#e5f5ee;color:#066a53;border-color:#9ad3bd}
+.pill.error{background:#fdeceb;color:#a63226;border-color:#e3a49c}
+
+/* ===== 标签、进度条 ===== */
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:1px 8px;border-radius:999px;background:#e8f1f1;color:#0a6059;font-weight:700;white-space:nowrap}
+.tag.r{background:#fdeceb;color:#a63226}
+.tag.y{background:#fff4dd;color:#8a5200}
+.tag.g{background:#e5f5ee;color:#066a53}
+.tag.b{background:#e6effa;color:#245a96}
+.tag.gray{background:#eef2f2;color:#5b7078}
+.pbar{height:8px;background:#e3eded;border-radius:99px;overflow:hidden;width:64px;display:inline-block;vertical-align:middle;margin-right:6px}
+.pbar i{display:block;height:100%;background:#057364;border-radius:99px}
+.bad{color:#b23a2e;font-weight:700}
+.zw{font-variant-numeric:tabular-nums}
+
+/* ===== 阶段配色（c0–c8） ===== */
+.c0{--pc:#057364;--pcs:#e0f2ee}
+.c1{--pc:#2f6fb5;--pcs:#e6effa}
+.c2{--pc:#b26a00;--pcs:#fff1d6}
+.c3{--pc:#6a4fb3;--pcs:#efeafb}
+.c4{--pc:#b23a2e;--pcs:#fdeceb}
+.c5{--pc:#0e7b8c;--pcs:#e1f3f6}
+.c6{--pc:#3d7a2f;--pcs:#e9f5e3}
+.c7{--pc:#8a5a2b;--pcs:#f6ece1}
+.c8{--pc:#49646b;--pcs:#e9eff0}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 10px;background:var(--pc)}
+
+/* ===== 筛选与快速添加 ===== */
+.toolbar{border:1px solid #dbe4e4;border-radius:12px;padding:12px 14px;background:#fbfdfd;margin-top:14px}
+.filt-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filt-row + .filt-row{margin-top:9px}
+.filt-row select,.filt-row input[type=text]{width:auto}
+.filt-row select{max-width:220px}
+#fQ{flex:1 1 180px;min-width:150px}
+#filterHit{margin-left:auto;font-size:13px}
+.quickadd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}
+.quickadd input[type=text]{flex:1 1 220px}
+.quickadd select{flex:0 1 210px}
+.quickadd input[type=date]{width:150px}
+.quickadd input[type=number]{width:78px}
+
+/* ===== 事项卡片列表 ===== */
+.ev-group{margin:14px 0 4px}
+.ev-group-head{display:flex;align-items:center;gap:8px;padding:2px 2px 6px;color:#164f4b}
+.ev-group-head b{font-size:15px}
+.ev-group-head .cnt{margin-left:auto;font-size:12px;color:#4e6a71}
+.ev-card{border-left:5px solid var(--pc);background:var(--pcs);border-radius:10px;padding:11px 16px 10px;margin:9px 0;cursor:pointer}
+.ev-card:hover{filter:brightness(.98)}
+.ev-card.done{opacity:.55}
+.ev-card.done .ev-name{text-decoration:line-through}
+.ev-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.ev-name{font-size:17px;font-weight:600;line-height:1.45;word-break:break-word}
+.ev-range{font-size:14px;color:#3d5a61;white-space:nowrap}
+.ev-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:#3d5a61}
+.ev-owner{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ev-note{margin-top:4px;font-size:13px;color:#4e6a71}
+.ev-acts{margin-left:auto;display:flex;gap:6px;white-space:nowrap}
+.ev-acts button{font-size:12px;padding:2px 8px;border-radius:6px}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ===== 时间点标记 ===== */
+.mk-block{margin-top:20px;border-top:1px solid #e6eeee;padding-top:14px}
+.mk-item{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #f0d9ad;background:#fffaf0;border-radius:10px;padding:8px 14px;margin:8px 0;cursor:pointer}
+.mk-item:hover{filter:brightness(.99)}
+.mk-dia{color:#b26a00;font-weight:700}
+.mk-title{font-size:15px}
+.mk-date{font-size:13px;color:#8a5200;font-weight:600;white-space:nowrap}
+.mk-note{font-size:13px;color:#5d777d;flex:1 1 120px;min-width:0}
+.mk-acts{margin-left:auto;display:flex;gap:6px;white-space:nowrap}
+.mk-acts button{font-size:12px;padding:2px 8px;border-radius:6px}
+
+/* ===== 负责人多选 ===== */
+.owner-picks{display:flex;flex-wrap:wrap;gap:8px;padding-top:2px}
+.form-grid .owner-pick{display:inline-flex;flex-direction:row;align-items:center;gap:6px;padding:4px 12px;border:1px solid #abc3c4;border-radius:999px;background:#fff;font-size:14px;font-weight:600;color:#164f4b;cursor:pointer;user-select:none}
+.form-grid .owner-pick input{width:auto;margin:0;padding:0;accent-color:#057364}
+.owner-pick:has(input:checked){background:#e0f2ee;border-color:#057364;color:#0a5a4f}
+.owner-picks .none{font-size:13px;color:#4e6a71}
+
+/* ===== 日历 ===== */
+.cal-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.cal-nav{display:flex;align-items:center;gap:6px;flex:1;justify-content:center;min-width:200px}
+.cal-nav b{font-size:20px;min-width:128px;text-align:center;letter-spacing:1px}
+.cal-btn{padding:3px 10px;font-size:15px}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#3d5a61;cursor:pointer;font-weight:600;white-space:nowrap}
+.cal-month{padding:2px 0 6px}
+.cal-wds{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:2px}
+.cal-wd{text-align:center;font-size:13px;color:#4e6a71;padding:4px 0}
+.cal-wd.we{color:#c0504d}
+.cal-week{padding:2px 0 5px}
+.cal-dates{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-date{height:54px;display:flex;align-items:center;justify-content:center;position:relative;font-size:21px;font-weight:500;color:#1b3a44;border-radius:9px;user-select:none}
+.cal-date.has-mk{padding-bottom:15px}
+.cal-date.we{color:#c0504d}
+.cal-date.out{color:transparent;pointer-events:none}
+.cal-date.today{color:#1f6fe0;font-weight:700}
+.cal-marks{position:absolute;left:1px;right:1px;bottom:2px;display:flex;justify-content:center;gap:2px;overflow:hidden;white-space:nowrap}
+.cal-mark{font-size:11px;line-height:1.5;padding:0 5px;border-radius:5px;background:#fff4dd;border:1px solid #e2b96a;color:#8a5200;font-weight:700;overflow:hidden;text-overflow:ellipsis;max-width:100%;cursor:pointer}
+.cal-mark.more{cursor:default;flex:0 0 auto}
+.cal-mark:hover{filter:brightness(.96)}
+.cal-lanes{position:relative;margin-top:-5px;margin-bottom:1px}
+.cal-bar{position:absolute;height:5px;border-radius:3px;background:var(--pc);min-width:8px;cursor:pointer}
+.cal-bar:hover{filter:brightness(.85)}
+.cal-bar.done{opacity:.3}
+.unsched{margin-top:12px;border:1px solid #dbe4e4;border-radius:10px;padding:10px 14px;background:#fbfdfd}
+.unsched:empty{display:none}
+.ulinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ulink{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px;border-radius:8px;border:1px solid #cfe0e0;background:#fff;color:#16323c;font-weight:400}
+.ulink:hover{background:#eef7f5;color:#0a6059}
+
+/* ===== 甘特 ===== */
+.g-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}
+.g-scroll{overflow-x:auto;border:1px solid #dbe4e4;border-radius:12px;background:#fff;margin-top:10px}
+.g-inner{position:relative}
+.g-head{display:flex;border-bottom:1px solid #dbe4e4;background:#f2f8f7}
+.g-corner{position:sticky;left:0;z-index:5;background:#e8f1f1;flex:0 0 250px;width:250px;padding:6px 12px;font-weight:700;font-size:13px;border-right:1px solid #dbe4e4;display:flex;align-items:center}
+.g-axis{position:relative;flex:0 0 auto}
+.g-months{display:flex;height:24px;border-bottom:1px solid #dbe4e4}
+.g-month{font-size:12px;font-weight:700;color:#164f4b;padding:2px 6px;border-right:1px solid #dbe4e4;white-space:nowrap;overflow:hidden;flex:0 0 auto}
+.g-days{display:flex;height:34px}
+.g-day{position:relative;flex:0 0 34px;width:34px;text-align:center;font-size:10px;line-height:1.15;color:#49646b;border-right:1px solid #e6eeee;padding-top:2px}
+.g-day b{display:block;font-size:12px;color:#16323c}
+.g-day.we{background:#f3f6f6}
+.g-day.td{background:#057364;color:#fff}
+.g-day.td b{color:#fff}
+.g-mk-dot{position:absolute;top:1px;right:2px;font-style:normal;font-size:10px;line-height:1;color:#b26a00;font-weight:700;cursor:pointer}
+.g-day.td .g-mk-dot{color:#fff}
+.g-body{position:relative}
+.g-overlay{position:absolute;inset:0;pointer-events:none;z-index:0}
+.g-overlay i{position:absolute;top:0;bottom:0}
+.g-overlay i.we{background:rgba(73,100,107,.06)}
+.g-overlay i.td{background:rgba(5,115,100,.10);border-left:2px solid #057364}
+.g-overlay i.mk{background:rgba(178,106,0,.12);border-left:1px dashed #ce8a2a;border-right:1px dashed #ce8a2a}
+.g-row{display:flex;align-items:stretch;height:38px;border-bottom:1px solid #edf2f2;position:relative;z-index:1}
+.g-name{position:sticky;left:0;z-index:2;flex:0 0 250px;width:250px;background:#fff;border-right:1px solid #dbe4e4;padding:3px 12px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.g-name b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;line-height:1.45}
+.g-name small{font-size:11px;color:#4e6a71;letter-spacing:0;font-weight:400;margin:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.g-track{position:relative;flex:0 0 auto;height:100%;background-image:repeating-linear-gradient(to right,transparent 0 33px,#edf2f2 33px 34px)}
+.g-ph{background:#f2f8f7;cursor:pointer}
+.g-ph .g-name{background:#f2f8f7;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;font-weight:700;font-size:13px;color:#0a6059}
+.g-ph .g-name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-ph .g-track{background:#f2f8f7}
+.g-bar{position:absolute;top:7px;height:24px;display:flex;align-items:center;padding:0 6px;font-size:12px;line-height:1;border-left:4px solid var(--pc);background:var(--pcs);border-radius:5px;overflow:hidden;white-space:nowrap;cursor:pointer;color:#16323c}
+.g-bar:hover{box-shadow:0 0 0 1px var(--pc)}
+.g-bar .g-fill{position:absolute;left:0;top:0;bottom:0;background:var(--pc);opacity:.22}
+.g-bar span{position:relative;z-index:1;overflow:hidden;text-overflow:ellipsis}
+.g-bar.done{opacity:.55}
+.g-bar.overdue{box-shadow:inset 0 0 0 1.5px #b23a2e}
+.empty{border:1px dashed #abc3c4;border-radius:10px;padding:18px;color:#4e6a71;text-align:center;background:#fafcfc}
+
+/* ===== 数据与同步 ===== */
+.sync-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.card-box{border:1px solid #dbe4e4;border-radius:12px;padding:14px 16px;background:#fbfdfd}
+.card-box h3{margin:0 0 10px;font-size:16px}
+.sync-lines{display:flex;flex-direction:column;gap:4px;font-size:14px;margin-bottom:10px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.form-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#3d5a61;font-weight:600}
+.form-grid .full{grid-column:1/-1}
+.btnrows{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.help{font-size:13px;color:#4e6a71;margin:8px 0 0}
+.help:empty{display:none}
+.ph-row{display:flex;align-items:center;gap:8px;margin:8px 0}
+.ph-row input{flex:1 1 auto}
+.ph-row .pn{white-space:nowrap;font-size:12px}
+.ph-row button{font-size:12px;padding:3px 8px}
+
+/* ===== 弹窗与提示 ===== */
+.modal-mask{position:fixed;inset:0;background:rgba(16,47,59,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px 12px;overflow:auto}
+.modal{background:#fff;border-radius:16px;width:min(780px,100%);margin:auto;padding:24px 28px 22px;box-shadow:0 18px 50px rgba(16,47,59,.25)}
+.modal-sm{max-width:480px;padding:26px 30px 24px}
+.confirm-msg{margin:6px 0 20px;text-align:center;font-size:16px;line-height:1.7;color:#16323c;word-break:break-word}
+button.danger-solid{background:#b23a2e;color:#fff;border-color:#b23a2e}
+button.danger-solid:hover{background:#96291f;border-color:#96291f}
+.modal-head{position:relative;display:flex;justify-content:center;align-items:center;min-height:32px;margin-bottom:14px}
+.modal-head h3{margin:0;font-size:21px;text-align:center}
+.icon{position:absolute;right:-10px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:20px;padding:2px 8px;line-height:1}
+.icon:hover{background:#e8f1f1;color:#0a6059}
+.modal .form-grid{gap:12px 16px}
+.modal .form-grid label{font-size:14px}
+.modal .form-grid input,.modal .form-grid select,.modal .form-grid textarea{padding:8px 10px;font-size:15px}
+.modal-foot{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.modal-foot .line{gap:8px}
+.modal-foot .right{display:flex;gap:10px}
+.modal-foot button{padding:8px 20px;font-size:15px}
+.detail-body{display:flex;flex-direction:column;gap:8px;margin:2px 0 14px}
+.d-row{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.65}
+.d-k{flex:0 0 56px;color:#4e6a71;text-align:right}
+.d-v{flex:1 1 auto;min-width:0;color:#16323c;word-break:break-word;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+
+/* ===== 只读模式 / 汇报模式 ===== */
+body.readonly-mode .no-print,
+body.report-mode .no-print{display:none!important}
+body.readonly-mode #syncPill,
+body.readonly-mode #backOverview,
+body.report-mode #syncPill,
+body.report-mode #backOverview{display:none}
+body.readonly-mode #panel-data,
+body.report-mode #panel-data,
+body.readonly-mode .g-tools button,
+body.report-mode .g-tools button{display:none}
+body.readonly-mode #navSync{display:none}
+body.report-mode .hero nav{display:none}
+body.report-mode #btnEdit,
+body.report-mode #btnExitEdit{display:none}
+body.readonly-mode .cal-head,
+body.report-mode .cal-head{justify-content:center}
+body.readonly-mode .ev-card,
+body.readonly-mode .mk-item,
+body.report-mode .ev-card,
+body.report-mode .mk-item{cursor:default}
+body.readonly-mode .ev-card:hover,
+body.readonly-mode .mk-item:hover,
+body.report-mode .ev-card:hover,
+body.report-mode .mk-item:hover{filter:none}
+body.readonly-mode .ev-card .tick,
+body.report-mode .ev-card .tick{display:none}
+body.readonly-mode .cal-bar:hover,
+body.report-mode .cal-bar:hover{filter:none}
+.pass-label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#3d5a61;font-weight:600}
+.pass-label input{padding:9px 12px;font-size:16px;letter-spacing:2px}
+.pass-err{min-height:20px;margin:8px 0 0;color:#b23a2e;font-size:13px;text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(10px);background:#102f3b;color:#fff;padding:9px 16px;border-radius:9px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(16,47,59,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#a63226}
+
+@media (max-width:680px){
+  .form-grid{grid-template-columns:1fr}
+  .cal-date{height:48px;font-size:17px}
+  .cal-mark{font-size:9px;padding:0 3px}
+  .cal-wd{font-size:12px}
+  .cal-nav b{font-size:17px;min-width:104px}
+  .quickadd input[type=date],.quickadd input[type=number]{width:auto;flex:1 1 100px}
+  .ev-top{flex-direction:column;gap:2px}
+  .ev-acts{margin-left:0}
+  .modal{padding:18px 16px 16px}
+  .modal-sm{padding:20px 18px 18px}
+  .modal-head .icon{right:-6px}
+}
+@media print{
+  body{background:#fff;font-size:11pt}
+  header nav,button,.no-print,.quickadd,.toolbar,.modal-mask,.toast,#panel-gantt,details{display:none!important}
+  main{width:100%}
+  h2,.ev-card,.cal-week,.statbar{break-inside:avoid}
+  h2{break-after:avoid}
+  .hero,.hero p,.hero a,.hero small{color:#16323c;background:#fff}
+  section{padding:10px;border:0}
+  *{print-color-adjust:exact}
+}
+</style>
+<main>
+  <header>
+    <b>网吧筹备</b>
+    <span class="hright">
+      <a id="backOverview" href="../00_总览.html" hidden>‹ 返回项目总览</a>
+      <button type="button" id="btnReport" data-act="report-enter">汇报模式</button>
+      <button type="button" id="btnReportPng" class="primary" data-act="report-png" hidden>下载长图</button>
+      <button type="button" id="btnReportExit" data-act="report-exit" hidden>退出汇报模式</button>
+      <button type="button" id="btnEdit" class="primary" data-act="edit-enter">编辑</button>
+      <button type="button" id="btnExitEdit" data-act="edit-exit" hidden>退出编辑</button>
+      <button type="button" id="syncPill" class="pill local" data-act="goto-sync" title="同步">仅本机</button>
+    </span>
+  </header>
+
+  <div class="hero">
+    <small>PM 进度排期</small>
+    <h1>网吧筹备</h1>
+    <nav>
+      <a href="#panel-cal">日历</a>
+      <a href="#panel-gantt">甘特图</a>
+      <a href="#panel-list">事项列表</a>
+      <a href="#panel-data" id="navSync">同步</a>
+    </nav>
+  </div>
+
+  <section id="panel-cal">
+    <small>01　/　日历</small>
+    <div class="statbar" id="metrics"></div>
+    <div class="cal-head">
+      <div class="cal-nav">
+        <button type="button" class="cal-btn no-print" data-act="cal-prev" aria-label="上月">‹</button>
+        <b id="calTitle"></b>
+        <button type="button" class="cal-btn no-print" data-act="cal-next" aria-label="下月">›</button>
+      </div>
+      <button type="button" class="cal-btn no-print" data-act="cal-today">今天</button>
+      <label class="chk no-print"><input type="checkbox" id="calHideDone"> 隐藏已完成</label>
+    </div>
+    <div id="calendar"></div>
+    <div id="unsched"></div>
+  </section>
+
+  <section id="panel-gantt">
+    <small>02　/　甘特图</small>
+    <h2>进度排期甘特图</h2>
+    <div class="g-tools">
+      <span class="muted" id="ganttInfo"></span>
+      <button type="button" class="no-print" data-act="g-today">定位到今天</button>
+    </div>
+    <div id="gantt" class="g-scroll"></div>
+  </section>
+
+  <section id="panel-list">
+    <div class="line" style="justify-content:space-between">
+      <div><small>03　/　事项</small><h2 style="margin:0">事项列表</h2></div>
+      <span class="hbtns no-print">
+        <button type="button" data-act="owner-manage">管理负责人</button>
+        <button type="button" data-act="phase-manage">管理阶段</button>
+      </span>
+    </div>
+    <form id="quickAdd" class="quickadd no-print" autocomplete="off">
+      <input type="text" id="qaName" placeholder="事项名称" maxlength="80" aria-label="事项名称">
+      <select id="qaPhase" aria-label="阶段"></select>
+      <input type="date" id="qaStart" aria-label="起始日期">
+      <input type="number" id="qaDays" value="1" min="1" max="3650" aria-label="持续天数">
+      <button type="submit" class="primary">＋ 添加</button>
+    </form>
+    <div class="toolbar no-print">
+      <div class="filt-row" id="cycleChips">
+        <button type="button" data-act="f-cycle" data-v="all">全部</button>
+        <button type="button" data-act="f-cycle" data-v="week">本周/已开始</button>
+        <button type="button" data-act="f-cycle" data-v="d30">30天内</button>
+        <button type="button" data-act="f-cycle" data-v="d90">30–90天</button>
+        <button type="button" data-act="f-cycle" data-v="d90p">90天以上</button>
+        <button type="button" data-act="f-cycle" data-v="unscheduled">未排期</button>
+        <button type="button" data-act="f-cycle" data-v="done">已完成</button>
+      </div>
+      <div class="filt-row">
+        <select id="fPhase" aria-label="阶段"></select>
+        <select id="fStatus" aria-label="状态"></select>
+        <select id="fOwner" aria-label="负责人"></select>
+        <input type="text" id="fQ" placeholder="搜索" aria-label="搜索">
+        <button type="button" id="fClear" data-act="f-clear" hidden>清除筛选</button>
+        <span class="muted" id="filterHit"></span>
+      </div>
+    </div>
+    <div id="list"></div>
+    <div class="mk-block">
+      <h3 style="margin:0 0 8px">时间点标记</h3>
+      <form id="markerAdd" class="quickadd no-print" autocomplete="off">
+        <input type="text" id="mkTitle" placeholder="标记名称（如 开会）" maxlength="30" aria-label="标记名称">
+        <input type="date" id="mkDate" aria-label="标记日期">
+        <input type="text" id="mkNote" placeholder="备注" maxlength="200" aria-label="备注" style="flex:1 1 140px">
+        <button type="submit" class="primary">＋ 添加标记</button>
+      </form>
+      <div id="markerList"></div>
+    </div>
+  </section>
+
+  <section id="panel-data">
+    <small>04　/　同步</small>
+    <h2>GitHub 同步与备份</h2>
+    <div class="sync-grid">
+      <div class="card-box">
+        <h3>状态与备份</h3>
+        <div class="sync-lines" id="syncSummary"></div>
+        <div class="btnrows no-print">
+          <button type="button" id="btnPublish" class="primary" data-act="publish">立即发布到线上</button>
+          <button type="button" id="btnPull" data-act="pull">从线上拉取最新</button>
+        </div>
+        <div class="btnrows no-print">
+          <button type="button" data-act="export">导出 pm-data.json</button>
+          <button type="button" data-act="import">导入 JSON</button>
+          <button type="button" class="danger" data-act="reset">恢复初始数据</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div class="card-box">
+        <h3>GitHub 设置</h3>
+        <div class="form-grid">
+          <label>仓库（owner/repo）<input type="text" id="ghRepo" placeholder="owner/repo" autocomplete="off"></label>
+          <label>分支<input type="text" id="ghBranch" placeholder="main" autocomplete="off"></label>
+          <label>数据文件路径<input type="text" id="ghPath" placeholder="pm-data.json" autocomplete="off"></label>
+          <label>Token<input type="password" id="ghToken" placeholder="github_pat_… / ghp_…" autocomplete="off"></label>
+        </div>
+        <div class="btnrows no-print">
+          <button type="button" class="primary" data-act="save-gh">保存设置</button>
+          <button type="button" data-act="test-gh">测试连接</button>
+          <button type="button" class="danger" data-act="clear-token">清除 Token</button>
+        </div>
+        <p class="help" id="ghTestOut"></p>
+      </div>
+      <div class="card-box">
+        <h3>编辑口令</h3>
+        <div class="form-grid">
+          <label class="full">新口令（4–20 位）<input type="password" id="newPass" maxlength="20" autocomplete="off"></label>
+        </div>
+        <div class="btnrows">
+          <button type="button" class="primary" data-act="save-pass">修改口令</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>网吧筹备 · PM 表</footer>
+</main>
+
+<!-- 事项编辑弹窗 -->
+<div class="modal-mask" id="itemModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+    <div class="modal-head">
+      <h3 id="itemModalTitle">编辑事项</h3>
+      <button type="button" class="icon" data-act="m-close" aria-label="关闭">✕</button>
+    </div>
+    <form id="itemForm" class="form-grid" autocomplete="off">
+      <label class="full">事项名称<input type="text" name="name" maxlength="80"></label>
+      <label>阶段<select name="phaseId"></select></label>
+      <label>优先级<select name="priority"><option>高</option><option>中</option><option>低</option></select></label>
+      <label class="full">负责人（可多选）<div class="owner-picks" id="ownerPicks"></div></label>
+      <label>状态<select name="status"><option>未开始</option><option>进行中</option><option>已完成</option><option>挂起</option></select></label>
+      <label>起始日期<input type="date" name="start"></label>
+      <label>持续时间（天）<input type="number" name="days" min="1" max="3650" step="1"></label>
+      <label>结束日期<input type="text" name="end" readonly tabindex="-1"></label>
+      <label>进度 <span id="progOut">0%</span><input type="range" name="progress" min="0" max="100" step="5"></label>
+      <label class="full">完成依据 / 备注<textarea name="note" rows="2" maxlength="300"></textarea></label>
+      <div class="modal-foot full">
+        <span class="line">
+          <button type="button" class="ghost" id="mCopy" data-act="m-copy">复制事项</button>
+          <button type="button" class="danger ghost" id="mDel" data-act="m-del">删除</button>
+        </span>
+        <span class="right">
+          <button type="button" data-act="m-close">取消</button>
+          <button type="submit" class="primary">保存</button>
+        </span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 事项 / 标记详情弹窗（只读） -->
+<div class="modal-mask" id="detailModal" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-head">
+      <h3 id="detailTitle">详情</h3>
+      <button type="button" class="icon" data-act="d-close" aria-label="关闭">✕</button>
+    </div>
+    <div id="detailBody" class="detail-body"></div>
+    <div class="modal-foot"><button type="button" data-act="d-close">关闭</button></div>
+  </div>
+</div>
+
+<!-- 标记编辑弹窗 -->
+<div class="modal-mask" id="markerModal" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="markerModalTitle">
+    <div class="modal-head">
+      <h3 id="markerModalTitle">编辑标记</h3>
+      <button type="button" class="icon" data-act="mk-close" aria-label="关闭">✕</button>
+    </div>
+    <form id="markerForm" class="form-grid" autocomplete="off">
+      <label class="full">标记名称<input type="text" name="mTitle" maxlength="30"></label>
+      <label class="full">日期<input type="date" name="mDate"></label>
+      <label class="full">备注<textarea name="mNote" rows="2" maxlength="200"></textarea></label>
+      <div class="modal-foot full">
+        <button type="button" class="danger ghost" id="mkDelBtn" data-act="mk-del-current">删除</button>
+        <button type="button" data-act="mk-close">取消</button>
+        <button type="submit" class="primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 负责人管理弹窗 -->
+<div class="modal-mask" id="ownerModal" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
+    <div class="modal-head">
+      <h3 id="ownerModalTitle">管理负责人</h3>
+      <button type="button" class="icon" data-act="o-close" aria-label="关闭">✕</button>
+    </div>
+    <div id="ownerListBox"></div>
+    <form id="ownerAdd" class="line" style="margin-top:12px" autocomplete="off">
+      <input type="text" id="ownerNewName" maxlength="20" placeholder="新负责人姓名" style="flex:1 1 180px">
+      <button type="submit" class="primary">＋ 添加负责人</button>
+    </form>
+  </div>
+</div>
+
+<!-- 阶段管理弹窗 -->
+<div class="modal-mask" id="phaseModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="phaseModalTitle">
+    <div class="modal-head">
+      <h3 id="phaseModalTitle">管理阶段</h3>
+      <button type="button" class="icon" data-act="p-close" aria-label="关闭">✕</button>
+    </div>
+    <div id="phaseList"></div>
+    <form id="phaseAdd" class="line" style="margin-top:12px" autocomplete="off">
+      <input type="text" id="phaseNewName" maxlength="30" placeholder="新阶段名称" style="flex:1 1 180px">
+      <button type="submit" class="primary">＋ 添加阶段</button>
+    </form>
+  </div>
+</div>
+
+<!-- 编辑口令弹窗 -->
+<div class="modal-mask" id="passModal" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="passTitle">
+    <div class="modal-head">
+      <h3 id="passTitle">进入编辑</h3>
+      <button type="button" class="icon" data-act="pass-close" aria-label="关闭">✕</button>
+    </div>
+    <form id="passForm" autocomplete="off">
+      <label class="pass-label">编辑口令<input type="password" id="passInput" maxlength="32" autocomplete="off"></label>
+      <p class="pass-err" id="passErr"></p>
+      <div class="modal-foot">
+        <button type="button" data-act="pass-close">取消</button>
+        <button type="submit" class="primary">确定</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 确认弹窗 -->
+<div class="modal-mask" id="confirmModal" hidden>
+  <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+    <div class="modal-head"><h3 id="confirmTitle">确认</h3></div>
+    <p class="confirm-msg" id="confirmMsg"></p>
+    <div class="modal-foot">
+      <button type="button" id="confirmCancel">取消</button>
+      <button type="button" id="confirmOk" class="danger-solid">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+ * 模块划分（数据单向流动：操作 → Store → 持久化/同步/渲染）
+ *   CONST        常量与本地存储键
+ *   Dates        日期纯函数（本地时区，YYYY-MM-DD 字符串）
+ *   Schedule     排期纯函数（结束日、周期、逾期、筛选、统计、甘特窗口）
+ *   DataModel    数据规范化与 ID 生成
+ *   Template     初始阶段与事项（日期留空，可编辑）
+ *   Persistence  本机草稿与 GitHub 配置存取
+ *   GitHubApi    GitHub Contents API 访问
+ *   Sync         线上读取 / 轮询 / 自动与手动发布状态机
+ *   Store        内存数据与变更订阅
+ *   Toast        轻提示
+ *   Render       各视图渲染（只读 State，不改数据）
+ *   Editor       事项编辑弹窗
+ *   App          入口：初始加载、事件委托、导入导出与设置表单
+ * ===================================================================== */
+
+const CONST = {
+  STATUSES: ['未开始', '进行中', '已完成', '挂起'],
+  PRIORITIES: ['高', '中', '低'],
+  OWNERS: ['项目负责人', '采购', '技术', '工程', '运营', '店长'],
+  CYCLE_LABEL: { week: '本周/已开始', d30: '30天内', d90: '30–90天', d90p: '90天以上', unscheduled: '未排期', done: '已完成' },
+  KEYS: { draft: 'linan-pm-draft-v1', gh: 'linan-pm-gh-v1', unlock: 'linan-pm-unlocked' },
+  DATA_URL: 'pm-data.json',
+  WEEK_CN: '一二三四五六日',
+  POLL_MS: 60000,
+  AUTOSAVE_MS: 2000,
+  DAY_W: 34,
+  NAME_W: 250
+};
+
+/* ===================== 工具 ===================== */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const el = id => document.getElementById(id);
+function fmtTime(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso || '');
+  return Dates.iso(d) + ' ' + Dates.pad(d.getHours()) + ':' + Dates.pad(d.getMinutes());
+}
+// 时间戳统一按数值比较（避免不同时区写法如 +08:00 与 Z 的字符串比较出错）
+function isoTime(s) { const t = Date.parse(s); return isNaN(t) ? 0 : t; }
+
+// 默认编辑口令的 SHA-256，仅用于界面解锁；线上写入仍由 GitHub Token 把关
+const DEFAULT_EDIT_HASH = '174b1caf14a20b1da4e6fa413b4724aa2a9b230789a776ea3ace50ced0c088f4';
+// 纯 JS SHA-256（同步），保证 http / https / file 下结果一致，不依赖 crypto.subtle
+function sha256Hex(str) {
+  const bytes = new TextEncoder().encode(String(str));
+  const K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+  const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const l = bytes.length;
+  const bitLen = l * 8;
+  const padLen = ((l + 9 + 63) >> 6) << 6;
+  const buf = new Uint8Array(padLen);
+  buf.set(bytes);
+  buf[l] = 0x80;
+  const hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
+  buf[padLen - 8] = (hi >>> 24) & 255; buf[padLen - 7] = (hi >>> 16) & 255; buf[padLen - 6] = (hi >>> 8) & 255; buf[padLen - 5] = hi & 255;
+  buf[padLen - 4] = (lo >>> 24) & 255; buf[padLen - 3] = (lo >>> 16) & 255; buf[padLen - 2] = (lo >>> 8) & 255; buf[padLen - 1] = lo & 255;
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  const w = new Array(64);
+  for (let off = 0; off < padLen; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = (buf[off + i * 4] << 24) | (buf[off + i * 4 + 1] << 16) | (buf[off + i * 4 + 2] << 8) | buf[off + i * 4 + 3];
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+/* ===================== 日期纯函数 ===================== */
+const Dates = {
+  pad(n) { return String(n).padStart(2, '0'); },
+  iso(d) { return d.getFullYear() + '-' + this.pad(d.getMonth() + 1) + '-' + this.pad(d.getDate()); },
+  parse(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return null;
+    const [y, m, d] = s.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return (dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d) ? dt : null;
+  },
+  normalize(s) { return this.parse(s) ? s : ''; },
+  today() { return this.iso(new Date()); },
+  add(s, n) {
+    const d = this.parse(s);
+    if (!d) return '';
+    d.setDate(d.getDate() + Number(n || 0));
+    return this.iso(d);
+  },
+  diff(a, b) { const da = this.parse(a), db = this.parse(b); return (da && db) ? Math.round((db - da) / 864e5) : NaN; },
+  weekRange(s) {
+    const d = this.parse(s);
+    const wd = (d.getDay() + 6) % 7;
+    const a = new Date(d); a.setDate(d.getDate() - wd);
+    const b = new Date(a); b.setDate(a.getDate() + 6);
+    return [this.iso(a), this.iso(b)];
+  },
+  addMonths(ym, n) {
+    const p = String(ym || '').split('-').map(Number);
+    const d = new Date(p[0], (p[1] || 1) - 1 + n, 1);
+    return d.getFullYear() + '-' + this.pad(d.getMonth() + 1);
+  },
+  short(s) { return s ? s.slice(5).replace('-', '.') : ''; },
+  cn(s) { const d = this.parse(s); return d ? d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() : ''; }
+};
+
+/* ===================== 排期纯函数 ===================== */
+const Schedule = {
+  endOf(it) { return it.start ? Dates.add(it.start, Math.max(1, +it.days || 1) - 1) : ''; },
+  isOverdue(it, today) { return !!(it.start && it.status !== '已完成' && this.endOf(it) < today); },
+  overdueDays(it, today) { return this.isOverdue(it, today) ? Dates.diff(this.endOf(it), today) : 0; },
+  // 周期：已完成 > 未排期 > 按起始日期落入 本周/已开始、30天内、30–90天、90天以上
+  cycleOf(it, today) {
+    if (it.status === '已完成') return 'done';
+    if (!it.start) return 'unscheduled';
+    if (it.start <= Dates.weekRange(today)[1]) return 'week';
+    if (it.start <= Dates.add(today, 30)) return 'd30';
+    if (it.start <= Dates.add(today, 90)) return 'd90';
+    return 'd90p';
+  },
+  matches(it, f, today) {
+    if (f.cycle !== 'all' && this.cycleOf(it, today) !== f.cycle) return false;
+    if (f.phaseId !== 'all' && it.phaseId !== f.phaseId) return false;
+    if (f.status !== 'all' && it.status !== f.status) return false;
+    if (f.owner !== 'all') {
+      const ow = Array.isArray(it.owners) ? it.owners : [];
+      if (f.owner === '__none' ? ow.length > 0 : !ow.includes(f.owner)) return false;
+    }
+    if (f.q) {
+      const q = f.q.toLowerCase();
+      if (!((it.name || '') + ' ' + (it.note || '') + ' ' + ((it.owners || []).join(' '))).toLowerCase().includes(q)) return false;
+    }
+    return true;
+  },
+  filter(items, f, today) { return items.filter(it => this.matches(it, f, today)); },
+  sortItems(items) {
+    const rank = { '高': 0, '中': 1, '低': 2 };
+    return items.slice().sort((a, b) => {
+      const as = a.start || '9999-12-31', bs = b.start || '9999-12-31';
+      if (as !== bs) return as < bs ? -1 : 1;
+      const ap = rank[a.priority] != null ? rank[a.priority] : 9, bp = rank[b.priority] != null ? rank[b.priority] : 9;
+      return ap - bp;
+    });
+  },
+  stats(items, today) {
+    const wk = Dates.weekRange(today);
+    let done = 0, doing = 0, overdue = 0, week = 0, unsched = 0, progSum = 0, minS = '', maxE = '';
+    items.forEach(it => {
+      const end = this.endOf(it);
+      if (it.status === '已完成') done++;
+      if (it.status === '进行中') doing++;
+      if (this.isOverdue(it, today)) overdue++;
+      if (it.start) {
+        if (!minS || it.start < minS) minS = it.start;
+        if (!maxE || end > maxE) maxE = end;
+        if (it.status !== '已完成' && it.start <= wk[1] && end >= wk[0]) week++;
+      } else {
+        unsched++;
+      }
+      progSum += Math.max(0, Math.min(100, +it.progress || 0));
+    });
+    const total = items.length;
+    return { total, done, doing, overdue, week, unsched, avg: total ? Math.round(progSum / total) : 0, minS, maxE };
+  },
+  ganttWindow(items, today, extraDates) {
+    let minS = '', maxE = '';
+    const add = ds => {
+      if (!ds) return;
+      if (!minS || ds < minS) minS = ds;
+      if (!maxE || ds > maxE) maxE = ds;
+    };
+    items.forEach(it => { add(it.start); add(this.endOf(it)); });
+    (extraDates || []).forEach(add);
+    if (!minS) { minS = today; maxE = today; }
+    if (today < minS) minS = today;
+    if (today > maxE) maxE = today;
+    const start = Dates.weekRange(minS)[0];
+    const end = Dates.weekRange(maxE)[1];
+    return { start, end, days: Dates.diff(start, end) + 1, todayIdx: Dates.diff(start, today) };
+  }
+};
+
+/* ===================== 数据模型 ===================== */
+const DataModel = (() => {
+  let seq = 0;
+  function newId(prefix) {
+    seq = (seq + 1) % 46656;
+    return prefix + Date.now().toString(36) + seq.toString(36) + Math.random().toString(36).slice(2, 5);
+  }
+  function normalize(raw) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.items)) throw new Error('数据格式不正确：缺少 items 数组');
+    const seenP = new Set();
+    const phases = (Array.isArray(raw.phases) ? raw.phases : []).map((p, i) => ({
+      id: String((p && p.id) || ('p' + i + '-' + Date.now().toString(36))),
+      name: String((p && p.name) || '未命名阶段').slice(0, 30),
+      color: Number.isInteger(p && p.color) ? ((p.color % 9) + 9) % 9 : i % 9
+    })).filter(p => { if (seenP.has(p.id)) return false; seenP.add(p.id); return true; });
+    if (!phases.length) phases.push({ id: 'p0', name: '未分组', color: 0 });
+    const phaseIds = new Set(phases.map(p => p.id));
+    // 负责人候选：优先 data.owners，旧数据回退默认角色；事项里出现过的名字自动并入
+    const owners = [];
+    const pushOwner = o => {
+      const s = String(o == null ? '' : o).trim().slice(0, 20);
+      if (s && !owners.includes(s)) owners.push(s);
+    };
+    if (Array.isArray(raw.owners)) raw.owners.forEach(pushOwner);
+    else CONST.OWNERS.forEach(pushOwner);
+    const seenI = new Set();
+    // 过滤旧版预置事项（tpl-*），其余事项原样保留
+    const items = raw.items.filter(it => it && typeof it === 'object' && !/^tpl-/.test(String(it.id || ''))).map(it => {
+      const id = String(it.id || newId('i'));
+      const itOwners = [];
+      if (Array.isArray(it.owners)) {
+        it.owners.forEach(o => {
+          const s = String(o == null ? '' : o).trim().slice(0, 20);
+          if (s && !itOwners.includes(s)) itOwners.push(s);
+        });
+      } else if (typeof it.owner === 'string' && it.owner.trim()) {
+        itOwners.push(it.owner.trim().slice(0, 20));
+      }
+      itOwners.forEach(pushOwner);
+      const item = {
+        id: seenI.has(id) ? newId('i') : id,
+        phaseId: phaseIds.has(it.phaseId) ? it.phaseId : phases[0].id,
+        name: String(it.name || '未命名事项').slice(0, 80),
+        owners: itOwners,
+        priority: CONST.PRIORITIES.includes(it.priority) ? it.priority : '中',
+        start: Dates.normalize(it.start),
+        days: Math.min(3650, Math.max(1, Math.round(+it.days || 1))),
+        progress: Math.min(100, Math.max(0, Math.round(+it.progress || 0))),
+        status: CONST.STATUSES.includes(it.status) ? it.status : '未开始',
+        note: String(it.note || '').slice(0, 300)
+      };
+      seenI.add(item.id);
+      return item;
+    });
+    // 时间点标记（会议 / 节点）
+    const seenM = new Set();
+    const markers = (Array.isArray(raw.markers) ? raw.markers : [])
+      .filter(m => m && typeof m === 'object' && Dates.parse(m.date))
+      .map(m => {
+        const id = String(m.id || newId('mk'));
+        const mk = {
+          id: seenM.has(id) ? newId('mk') : id,
+          date: m.date,
+          title: String(m.title || '标记').slice(0, 30),
+          note: String(m.note || '').slice(0, 200)
+        };
+        seenM.add(mk.id);
+        return mk;
+      });
+    const rawAuth = (raw.auth && typeof raw.auth === 'object') ? raw.auth : {};
+    const editHash = /^[0-9a-f]{64}$/i.test(String(rawAuth.editHash || '')) ? String(rawAuth.editHash).toLowerCase() : '';
+    return {
+      version: 1,
+      title: String(raw.title || '网吧筹备 PM 表'),
+      updatedAt: (typeof raw.updatedAt === 'string' && !isNaN(Date.parse(raw.updatedAt))) ? raw.updatedAt : new Date().toISOString(),
+      phases,
+      owners,
+      markers,
+      items,
+      auth: { editHash: editHash }
+    };
+  }
+  function blankItem(phaseId) {
+    return { id: newId('i'), phaseId: phaseId, name: '', owners: [], priority: '中', start: '', days: 1, progress: 0, status: '未开始', note: '' };
+  }
+  return { newId, normalize, blankItem };
+})();
+
+/* ===================== 初始数据（仅阶段骨架，事项由用户自行添加） ===================== */
+const Template = (() => {
+  const PHASES = [
+    ['p-market', '市调与定位'],
+    ['p-price', '核价定标（本轮）'],
+    ['p-license', '证照与租赁（同步）'],
+    ['p-survey', '现场实测与设计复核'],
+    ['p-build', '施工与安装'],
+    ['p-commission', '进场联调与验收'],
+    ['p-prepare', '开业筹备（开业前 30 天）'],
+    ['p-soft', '试营业（D1–D7，日期待排）'],
+    ['p-review', '开业后复盘（90 天）']
+  ];
+  let cache = null;
+  function get() {
+    if (cache) return cache;
+    const phases = PHASES.map(([id, name], i) => ({ id, name, color: i }));
+    cache = { version: 1, title: '网吧筹备 PM 表', updatedAt: '2026-12-28T00:00:00+08:00', phases, owners: CONST.OWNERS.slice(), markers: [], items: [], auth: { editHash: '' } };
+    return cache;
+  }
+  return { get, clone() { return DataModel.normalize(JSON.parse(JSON.stringify(get()))); } };
+})();
+
+/* ===================== 本机存储 ===================== */
+const Persistence = {
+  saveDraft(data) {
+    try { localStorage.setItem(CONST.KEYS.draft, JSON.stringify({ savedAt: new Date().toISOString(), data })); return true; }
+    catch (e) { return false; }
+  },
+  loadDraft() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CONST.KEYS.draft) || 'null');
+      if (!raw || !raw.data) return null;
+      const rawItems = Array.isArray(raw.data.items) ? raw.data.items : [];
+      const stripped = rawItems.some(it => it && typeof it === 'object' && /^tpl-/.test(String(it.id || '')));
+      return { savedAt: raw.savedAt || '', data: DataModel.normalize(raw.data), stripped };
+    } catch (e) { return null; }
+  },
+  loadConfig() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CONST.KEYS.gh) || 'null') || {};
+      return {
+        repo: String(c.repo || ''),
+        branch: String(c.branch || 'main') || 'main',
+        path: String(c.path || CONST.DATA_URL) || CONST.DATA_URL,
+        token: String(c.token || '')
+      };
+    } catch (e) { return { repo: '', branch: 'main', path: CONST.DATA_URL, token: '' }; }
+  },
+  saveConfig(c) {
+    try { localStorage.setItem(CONST.KEYS.gh, JSON.stringify(c)); return true; }
+    catch (e) { return false; }
+  },
+  parseRepo(input) {
+    const s = String(input || '').trim()
+      .replace(/^https?:\/\/github\.com\//i, '')
+      .replace(/\.git$/i, '')
+      .replace(/\/+$/, '');
+    const m = s.match(/^([\w.-]+)\/([\w.-]+)/);
+    return m ? { owner: m[1], repo: m[2] } : null;
+  }
+};
+
+/* ===================== GitHub Contents API ===================== */
+const GitHubApi = (() => {
+  const BASE = 'https://api.github.com';
+  function describe(status, msg) {
+    if (status === 401) return 'Token 无效或已过期（401）';
+    if (status === 403) return '没有权限或被限流（403）' + (msg ? '：' + msg : '');
+    if (status === 404) return '仓库或路径不存在（404）：请检查 owner/repo、分支与文件路径';
+    if (status === 409) return '写入冲突或仓库为空（409）' + (msg ? '：' + msg : '') + '（若仓库为空，请先在 GitHub 网页初始化 README）';
+    if (status === 422) return '提交被拒绝（422）' + (msg ? '：' + msg : '：若仓库为空，请先在 GitHub 网页初始化 README 再发布');
+    return 'GitHub 返回 ' + status + (msg ? '：' + msg : '');
+  }
+  async function req(cfg, method, path, body) {
+    const res = await fetch(BASE + path, {
+      method,
+      cache: 'no-store',
+      headers: Object.assign(
+        { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + cfg.token, 'X-GitHub-Api-Version': '2022-11-28' },
+        body ? { 'Content-Type': 'application/json' } : {}
+      ),
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (res.status === 404) return { status: 404, data: null };
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+    if (!res.ok) {
+      const err = new Error(describe(res.status, data && data.message));
+      err.status = res.status;
+      throw err;
+    }
+    return { status: res.status, data };
+  }
+  function target(cfg) {
+    if (!cfg.token) throw new Error('未填写 GitHub Token');
+    const r = Persistence.parseRepo(cfg.repo);
+    if (!r) throw new Error('仓库格式应为 owner/repo');
+    return r;
+  }
+  function toB64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    const CH = 0x8000;
+    for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(bin);
+  }
+  function encodePath(p) {
+    return String(p || CONST.DATA_URL).replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
+  }
+  async function getRepo(cfg) {
+    const { owner, repo } = target(cfg);
+    return (await req(cfg, 'GET', '/repos/' + owner + '/' + repo)).data;
+  }
+  async function getFile(cfg) {
+    const { owner, repo } = target(cfg);
+    const ref = encodeURIComponent(cfg.branch || 'main');
+    const r = await req(cfg, 'GET', '/repos/' + owner + '/' + repo + '/contents/' + encodePath(cfg.path) + '?ref=' + ref);
+    return r.status === 404 ? null : r.data;
+  }
+  async function publish(cfg, jsonText, message) {
+    const { owner, repo } = target(cfg);
+    const path = '/repos/' + owner + '/' + repo + '/contents/' + encodePath(cfg.path);
+    const attempt = async () => {
+      const exists = await getFile(cfg);
+      const body = { message, content: toB64(jsonText), branch: cfg.branch || 'main' };
+      if (exists && exists.sha) body.sha = exists.sha;
+      return (await req(cfg, 'PUT', path, body)).data;
+    };
+    try { return await attempt(); }
+    catch (e) { if (e.status === 409) return await attempt(); throw e; }
+  }
+  return { getRepo, getFile, publish };
+})();
+
+/* ===================== 云端同步状态机 ===================== */
+const Sync = (() => {
+  let cfg = Persistence.loadConfig();
+  let dirty = false;
+  let publishing = false;
+  let pending = false;
+  let hasRemote = false;
+  let lastError = '';
+  let remoteError = '';
+  let lastPublishedAt = '';
+  let remoteUpdatedAt = '';
+  let lastCommitUrl = '';
+  let status = 'local';
+  let timer = null;
+  let polling = false;
+  const listeners = [];
+
+  function onChange(fn) { listeners.push(fn); }
+  function emit() { listeners.forEach(fn => fn()); }
+  function configured() { return !!(cfg.token && Persistence.parseRepo(cfg.repo)); }
+  function isHttp() { return /^https?:$/.test(location.protocol); }
+
+  function refreshStatus() {
+    let s;
+    if (publishing) s = 'publishing';
+    else if (!configured()) s = 'local';
+    else if (lastError && dirty) s = 'error';
+    else if (dirty) s = 'dirty';
+    else if (hasRemote) s = 'synced';
+    else s = 'ready';
+    status = s;
+    emit();
+  }
+
+  async function fetchRemote() {
+    const url = new URL(cfg.path || CONST.DATA_URL, location.href);
+    url.searchParams.set('t', Date.now());
+    const res = await fetch(url.href, { cache: 'no-store' });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('读取线上数据失败（HTTP ' + res.status + '）');
+    const raw = await res.json();
+    const stripped = !!(raw && Array.isArray(raw.items) && raw.items.some(it => it && typeof it === 'object' && /^tpl-/.test(String(it.id || ''))));
+    return { data: DataModel.normalize(raw), stripped: stripped };
+  }
+
+  function scheduleAuto() {
+    clearTimeout(timer);
+    timer = setTimeout(() => { publish('auto'); }, CONST.AUTOSAVE_MS);
+  }
+
+  function onLocalEdit() {
+    dirty = true;
+    lastError = '';
+    refreshStatus();
+    if (configured()) scheduleAuto();
+  }
+
+  function commitMessage() {
+    const d = new Date();
+    return '更新 PM 排期 ' + Dates.iso(d) + ' ' + Dates.pad(d.getHours()) + ':' + Dates.pad(d.getMinutes());
+  }
+
+  async function publish(mode) {
+    mode = mode || 'manual';
+    if (!configured()) {
+      if (mode === 'manual') Toast.show('请先填写 GitHub 仓库与 Token', true);
+      return false;
+    }
+    if (publishing) { pending = true; return false; }
+    clearTimeout(timer);
+    publishing = true;
+    refreshStatus();
+    const stamp = Store.get().updatedAt;
+    let ok = false;
+    try {
+      const res = await GitHubApi.publish(cfg, JSON.stringify(Store.get(), null, 2), commitMessage());
+      hasRemote = true;
+      lastPublishedAt = new Date().toISOString();
+      remoteUpdatedAt = Store.get().updatedAt;
+      lastCommitUrl = (res && res.commit && res.commit.html_url) || '';
+      if (Store.get().updatedAt === stamp) dirty = false; // 发布期间若有新修改，保持待发布
+      lastError = '';
+      ok = true;
+    } catch (e) {
+      lastError = e.message || String(e);
+    }
+    publishing = false;
+    refreshStatus();
+    if (mode === 'manual') {
+      Toast.show(ok ? '已提交到 GitHub' : '发布失败：' + lastError, !ok);
+    }
+    if (pending) { pending = false; scheduleAuto(); }
+    return ok;
+  }
+
+  async function poll() {
+    if (!isHttp() || publishing || document.visibilityState === 'hidden') return;
+    if (polling) return;
+    polling = true;
+    try {
+      const r = await fetchRemote();
+      remoteError = '';
+      if (r) {
+        const remote = r.data;
+        hasRemote = true;
+        remoteUpdatedAt = remote.updatedAt;
+        if (isoTime(remote.updatedAt) > isoTime(Store.get().updatedAt)) {
+          if (!dirty) {
+            Store.set(remote, 'remote');
+            Toast.show('已同步');
+          }
+        }
+      }
+      refreshStatus();
+    } catch (e) {
+      remoteError = e.message || String(e);
+      refreshStatus();
+    } finally {
+      polling = false;
+    }
+  }
+
+  async function pull() {
+    if (!isHttp()) { Toast.show('仅线上可用', true); return; }
+    if (dirty && !(await Dialog.confirm('将覆盖本地未发布修改，继续？', { title: '拉取线上版本' }))) return;
+    try {
+      const r = await fetchRemote();
+      remoteError = '';
+      if (!r) { Toast.show('未找到线上数据', true); refreshStatus(); return; }
+      const remote = r.data;
+      hasRemote = true;
+      remoteUpdatedAt = remote.updatedAt;
+      dirty = !!r.stripped; // 线上若含旧预置事项，清洗后待重新发布
+      lastError = '';
+      Store.set(remote, 'remote');
+      refreshStatus();
+      Toast.show('已拉取线上版本');
+      if (dirty && configured()) scheduleAuto();
+    } catch (e) {
+      remoteError = e.message || String(e);
+      refreshStatus();
+      Toast.show(e.message || '拉取失败', true);
+    }
+  }
+
+  async function boot(initial, draft) {
+    let r = null;
+    if (isHttp()) {
+      try { r = await fetchRemote(); }
+      catch (e) { remoteError = e.message || String(e); }
+    }
+    if (r) {
+      const remote = r.data;
+      hasRemote = true;
+      remoteUpdatedAt = remote.updatedAt;
+      if (isoTime(remote.updatedAt) >= isoTime(initial.updatedAt)) {
+        dirty = !!r.stripped; // 线上若含旧预置事项，清洗后待重新发布
+        Store.set(remote, 'remote');
+      } else {
+        dirty = true; // 本地新于线上（未发布修改）
+      }
+    } else {
+      dirty = !!draft; // 有本地草稿但线上还没有数据文件
+    }
+    refreshStatus();
+    if (configured() && dirty) scheduleAuto(); // 有未发布的本机修改时自动补发
+    if (isHttp()) {
+      setInterval(poll, CONST.POLL_MS);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') poll();
+      });
+    }
+  }
+
+  function setConfig(next) {
+    cfg = next;
+    Persistence.saveConfig(cfg);
+    if (configured() && dirty) scheduleAuto();
+    refreshStatus();
+  }
+  function clearToken() {
+    cfg.token = '';
+    Persistence.saveConfig(cfg);
+    refreshStatus();
+  }
+  function state() {
+    return {
+      status, dirty, publishing, configured: configured(), hasRemote, lastError, remoteError,
+      lastPublishedAt, remoteUpdatedAt, lastCommitUrl
+    };
+  }
+  return {
+    onChange, boot, onLocalEdit, publish, pull, setConfig, clearToken, state,
+    getCfg() { return cfg; }, fetchRemote, scheduleAuto
+  };
+})();
+
+/* ===================== 数据仓库 ===================== */
+const Store = {
+  data: null,
+  _subs: [],
+  subscribe(fn) { this._subs.push(fn); },
+  get() { return this.data; },
+  item(id) { return this.data.items.find(it => it.id === id) || null; },
+  phase(id) { return this.data.phases.find(p => p.id === id) || null; },
+  marker(id) { return (this.data.markers || []).find(m => m.id === id) || null; },
+  set(data, source) { this.data = data; this._subs.forEach(fn => fn(data, source)); },
+  _commit() { this.data.updatedAt = new Date().toISOString(); this.set(this.data, 'local'); },
+  _clean(patch, base) {
+    const it = Object.assign({}, base);
+    ['name', 'note', 'phaseId', 'priority', 'status', 'start'].forEach(k => {
+      if (patch[k] !== undefined) it[k] = String(patch[k] == null ? '' : patch[k]);
+    });
+    if (patch.owners !== undefined) {
+      const arr = Array.isArray(patch.owners) ? patch.owners : [];
+      const out = [];
+      arr.forEach(o => {
+        const s = String(o == null ? '' : o).trim().slice(0, 20);
+        if (s && !out.includes(s)) out.push(s);
+      });
+      it.owners = out.slice(0, 12);
+    }
+    if (!Array.isArray(it.owners)) it.owners = [];
+    if (patch.days !== undefined) it.days = Math.min(3650, Math.max(1, Math.round(+patch.days || 1)));
+    if (patch.progress !== undefined) it.progress = Math.min(100, Math.max(0, Math.round(+patch.progress || 0)));
+    it.name = it.name.trim().slice(0, 80) || '未命名事项';
+    it.note = it.note.slice(0, 300);
+    it.start = Dates.normalize(it.start);
+    if (!CONST.PRIORITIES.includes(it.priority)) it.priority = '中';
+    if (!CONST.STATUSES.includes(it.status)) it.status = '未开始';
+    if (!it.phaseId || !this.phase(it.phaseId)) it.phaseId = this.data.phases[0].id;
+    return it;
+  },
+  addItem(fields) {
+    const base = DataModel.blankItem((fields && fields.phaseId) || this.data.phases[0].id);
+    const it = this._clean(fields || {}, base);
+    it.id = base.id;
+    this.data.items.push(it);
+    this._commit();
+    return it;
+  },
+  updateItem(id, patch) {
+    const idx = this.data.items.findIndex(it => it.id === id);
+    if (idx < 0) return false;
+    const next = this._clean(patch, this.data.items[idx]);
+    const prev = this.data.items[idx];
+    const same = Object.keys(next).every(k => {
+      if (Array.isArray(next[k])) return Array.isArray(prev[k]) && next[k].length === prev[k].length && next[k].every((v, i) => v === prev[k][i]);
+      return next[k] === prev[k];
+    });
+    if (same) return false;
+    this.data.items[idx] = next;
+    this._commit();
+    return true;
+  },
+  removeItem(id) {
+    const n = this.data.items.length;
+    this.data.items = this.data.items.filter(it => it.id !== id);
+    if (this.data.items.length !== n) { this._commit(); return true; }
+    return false;
+  },
+  toggleDone(id) {
+    const it = this.item(id);
+    if (!it) return;
+    if (it.status === '已完成') { it.status = '未开始'; it.progress = 0; }
+    else { it.status = '已完成'; it.progress = 100; }
+    this._commit();
+  },
+  addPhase(name) {
+    const n = String(name || '').trim().slice(0, 30);
+    if (!n) return null;
+    const maxC = this.data.phases.reduce((m, p) => Math.max(m, p.color), -1);
+    const p = { id: DataModel.newId('p'), name: n, color: (maxC + 1) % 9 };
+    this.data.phases.push(p);
+    this._commit();
+    return p;
+  },
+  renamePhase(id, name) {
+    const p = this.phase(id);
+    const n = String(name || '').trim().slice(0, 30);
+    if (!p || !n || p.name === n) return false;
+    p.name = n;
+    this._commit();
+    return true;
+  },
+  removePhase(id) {
+    const used = this.data.items.filter(it => it.phaseId === id).length;
+    if (used) { Toast.show('该阶段下还有 ' + used + ' 项事项，请先迁移到其他阶段', true); return false; }
+    if (this.data.phases.length <= 1) { Toast.show('至少保留一个阶段', true); return false; }
+    this.data.phases = this.data.phases.filter(p => p.id !== id);
+    this._commit();
+    return true;
+  },
+  movePhase(id, dir) {
+    const a = this.data.phases;
+    const i = a.findIndex(p => p.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= a.length) return false;
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+    this._commit();
+    return true;
+  },
+  addOwner(name) {
+    const n = String(name || '').trim().slice(0, 20);
+    if (!n) return null;
+    if (this.data.owners.includes(n)) { Toast.show('负责人已存在', true); return null; }
+    this.data.owners.push(n);
+    this._commit();
+    return n;
+  },
+  renameOwner(oldName, newName) {
+    const n = String(newName || '').trim().slice(0, 20);
+    if (!oldName || !n || oldName === n) return false;
+    if (!this.data.owners.includes(oldName)) return false;
+    if (this.data.owners.includes(n)) { Toast.show('负责人已存在', true); return false; }
+    this.data.owners = this.data.owners.map(o => o === oldName ? n : o);
+    this.data.items.forEach(it => {
+      if (Array.isArray(it.owners) && it.owners.includes(oldName)) it.owners = it.owners.map(o => o === oldName ? n : o);
+    });
+    this._commit();
+    return true;
+  },
+  removeOwner(name) {
+    const used = this.data.items.filter(it => (it.owners || []).includes(name)).length;
+    if (used) { Toast.show('有 ' + used + ' 项事项使用该负责人', true); return false; }
+    const n = this.data.owners.length;
+    this.data.owners = this.data.owners.filter(o => o !== name);
+    if (this.data.owners.length === n) return false;
+    this._commit();
+    return true;
+  },
+  addMarker(fields) {
+    const title = String((fields && fields.title) || '').trim().slice(0, 30);
+    const date = Dates.normalize(fields && fields.date);
+    if (!title) { Toast.show('请填写标记名称', true); return null; }
+    if (!date) { Toast.show('请选择标记日期', true); return null; }
+    const m = { id: DataModel.newId('mk'), date: date, title: title, note: String((fields && fields.note) || '').trim().slice(0, 200) };
+    this.data.markers.push(m);
+    this._commit();
+    return m;
+  },
+  updateMarker(id, patch) {
+    const m = this.marker(id);
+    if (!m) return false;
+    const title = patch.title !== undefined ? String(patch.title).trim().slice(0, 30) : m.title;
+    const date = patch.date !== undefined ? Dates.normalize(patch.date) : m.date;
+    const note = patch.note !== undefined ? String(patch.note).trim().slice(0, 200) : m.note;
+    if (!title) { Toast.show('请填写标记名称', true); return false; }
+    if (!date) { Toast.show('请选择标记日期', true); return false; }
+    if (title === m.title && date === m.date && note === m.note) return false;
+    m.title = title; m.date = date; m.note = note;
+    this._commit();
+    return true;
+  },
+  removeMarker(id) {
+    const n = this.data.markers.length;
+    this.data.markers = this.data.markers.filter(m => m.id !== id);
+    if (this.data.markers.length !== n) { this._commit(); return true; }
+    return false;
+  },
+  setEditHash(hash) {
+    const h = String(hash || '').toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(h)) return false;
+    if (!this.data.auth || typeof this.data.auth !== 'object') this.data.auth = { editHash: '' };
+    this.data.auth.editHash = h;
+    this._commit();
+    return true;
+  },
+  replaceAll(data) {
+    const next = DataModel.normalize(data);
+    next.updatedAt = new Date().toISOString();
+    this.set(next, 'local');
+  }
+};
+
+/* ===================== 提示 ===================== */
+const Toast = (() => {
+  let timer = null;
+  function show(msg, isErr) {
+    const t = el('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(timer);
+    timer = setTimeout(() => { t.className = 'toast'; }, isErr ? 4200 : 2600);
+  }
+  return { show };
+})();
+
+/* ===================== 确认弹窗（替代浏览器原生 confirm） ===================== */
+const Dialog = (() => {
+  let resolver = null;
+  function finish(val) {
+    closeModal('confirmModal');
+    if (resolver) { const r = resolver; resolver = null; r(val); }
+  }
+  function init() {
+    el('confirmOk').addEventListener('click', () => finish(true));
+    el('confirmCancel').addEventListener('click', () => finish(false));
+    el('confirmModal').addEventListener('mousedown', e => { if (e.target === el('confirmModal')) finish(false); });
+  }
+  function confirm(message, opts) {
+    opts = opts || {};
+    return new Promise(resolve => {
+      if (resolver) { const prev = resolver; resolver = null; prev(false); }
+      if (!el('confirmModal').hidden) closeModal('confirmModal');
+      resolver = resolve;
+      el('confirmTitle').textContent = opts.title || '确认';
+      el('confirmMsg').textContent = message;
+      el('confirmOk').textContent = opts.okText || '确定';
+      el('confirmOk').className = opts.danger === false ? 'primary' : 'danger-solid';
+      openModal('confirmModal');
+      setTimeout(() => el('confirmOk').focus(), 30);
+    });
+  }
+  function cancel() { if (!el('confirmModal').hidden) finish(false); }
+  return { init, confirm, cancel };
+})();
+
+/* ===================== 视图状态 ===================== */
+const ui = {
+  cycle: 'all', phaseId: 'all', status: 'all', owner: 'all', q: '',
+  calMonth: Dates.today().slice(0, 7), calHideDone: false, unschedOpen: false,
+  ganttCollapsed: new Set(), ganttScrolled: false, ganttTodayIdx: -1,
+  report: false, readonly: true
+};
+
+/* ===================== 渲染层 ===================== */
+const Render = (() => {
+  function setOptions(select, options, value) {
+    const sig = options.map(o => o.value + '\u0001' + o.label).join('\u0002');
+    if (select.dataset.sig !== sig) {
+      select.innerHTML = options.map(o => '<option value="' + esc(o.value) + '">' + esc(o.label) + '</option>').join('');
+      select.dataset.sig = sig;
+    }
+    select.value = value;
+    if (select.selectedIndex < 0 && options.length) select.value = options[0].value;
+  }
+
+  function pill() {
+    const st = Sync.state();
+    const p = el('syncPill');
+    let cls = 'local', text = '仅本机', title = '同步';
+    if (st.publishing) { cls = 'publishing'; text = '发布中…'; }
+    else if (st.status === 'error') { cls = 'error'; text = '发布失败'; title = st.lastError || '同步'; }
+    else if (!st.configured) { cls = 'local'; text = '仅本机'; }
+    else if (st.dirty) { cls = 'dirty'; text = '待发布'; }
+    else if (st.hasRemote) { cls = 'synced'; text = '已同步'; }
+    else { cls = 'ready'; text = '待首次发布'; }
+    p.className = 'pill ' + cls;
+    p.textContent = text;
+    p.title = title;
+  }
+
+  function metrics() {
+    const data = Store.get();
+    const today = Dates.today();
+    const s = Schedule.stats(data.items, today);
+    const range = s.minS ? (Dates.short(s.minS) + '–' + Dates.short(s.maxE)) : '—';
+    const cells = [
+      ['事项', String(s.total), ''],
+      ['已完成', s.done + '/' + s.total, ''],
+      ['进行中', String(s.doing), ''],
+      ['逾期', String(s.overdue), s.overdue ? 'bad' : ''],
+      ['本周', String(s.week), ''],
+      ['未排期', String(s.unsched), ''],
+      ['平均进度', s.avg + '%', ''],
+      ['排期', range, '']
+    ];
+    el('metrics').innerHTML = cells.map(c =>
+      '<span><em>' + esc(c[0]) + '</em><b class="' + c[2] + '">' + esc(c[1]) + '</b></span>'
+    ).join('');
+  }
+
+  function filters() {
+    const data = Store.get();
+    const today = Dates.today();
+    Array.prototype.forEach.call(el('cycleChips').children, b => {
+      b.classList.toggle('on', b.dataset.v === ui.cycle);
+    });
+    setOptions(el('fPhase'), [{ value: 'all', label: '全部阶段' }].concat(data.phases.map(p => ({ value: p.id, label: p.name }))), ui.phaseId);
+    if (el('fPhase').value !== ui.phaseId) ui.phaseId = el('fPhase').value;
+    setOptions(el('fStatus'), [{ value: 'all', label: '全部状态' }].concat(CONST.STATUSES.map(s => ({ value: s, label: s }))), ui.status);
+    if (el('fStatus').value !== ui.status) ui.status = el('fStatus').value;
+    const owners = (data.owners || []).slice();
+    setOptions(el('fOwner'), [{ value: 'all', label: '全部负责人' }]
+      .concat(owners.map(o => ({ value: o, label: o })))
+      .concat([{ value: '__none', label: '未指定负责人' }]), ui.owner);
+    if (el('fOwner').value !== ui.owner) ui.owner = el('fOwner').value;
+    if (el('fQ').value !== ui.q) el('fQ').value = ui.q;
+    const active = ui.cycle !== 'all' || ui.phaseId !== 'all' || ui.status !== 'all' || ui.owner !== 'all' || !!ui.q;
+    el('fClear').hidden = !active;
+    const hits = Schedule.filter(data.items, ui, today).length;
+    el('filterHit').textContent = active ? ('命中 ' + hits + '/' + data.items.length) : ('共 ' + data.items.length + ' 项');
+    // 快速添加的阶段选项
+    const qa = el('qaPhase');
+    setOptions(qa, data.phases.map(p => ({ value: p.id, label: p.name })), qa.value || data.phases[0].id);
+  }
+
+  function rangeText(start, end) {
+    return Dates.short(start) + '–' + Dates.short(end);
+  }
+  const stCls = { '未开始': 'gray', '进行中': 'b', '已完成': 'g', '挂起': 'y' };
+  const priCls = { '高': 'r', '中': '', '低': 'gray' };
+  const cycCls = { 'done': 'g', 'unscheduled': 'gray', 'd90p': 'gray' };
+
+  function list() {
+    const data = Store.get();
+    const today = Dates.today();
+    const active = ui.cycle !== 'all' || ui.phaseId !== 'all' || ui.status !== 'all' || ui.owner !== 'all' || !!ui.q;
+    const filtered = Schedule.filter(data.items, ui, today);
+    let html = '';
+    data.phases.forEach(p => {
+      const all = data.items.filter(it => it.phaseId === p.id);
+      const mine = Schedule.sortItems(filtered.filter(it => it.phaseId === p.id));
+      if (!mine.length) return;
+      const doneN = all.filter(i => i.status === '已完成').length;
+      html += '<div class="ev-group"><div class="ev-group-head c' + p.color + '"><i class="dot"></i><b>' + esc(p.name) + '</b>' +
+        '<span class="cnt">' + doneN + '/' + all.length + '</span></div>' +
+        mine.map(it => cardHtml(it, today, p)).join('') + '</div>';
+    });
+    if (!html) html = '<div class="empty">' + (active ? '无匹配事项' : '暂无事项') + '</div>';
+    el('list').innerHTML = html;
+  }
+
+  function cardHtml(it, today, ph) {
+    const end = Schedule.endOf(it);
+    const cyc = Schedule.cycleOf(it, today);
+    const overdue = Schedule.isOverdue(it, today);
+    const done = it.status === '已完成';
+    const p = Math.max(0, Math.min(100, +it.progress || 0));
+    const range = it.start ? rangeText(it.start, end) : '未排期';
+    return '<div class="ev-card c' + ph.color + (done ? ' done' : '') + '" data-act="edit" data-id="' + esc(it.id) + '">' +
+      '<div class="ev-top"><span class="ev-name">' + esc(it.name) + '</span><span class="ev-range">' + esc(range) + '</span></div>' +
+      '<div class="ev-meta">' +
+        '<input type="checkbox" class="tick" data-act="noop" data-id="' + esc(it.id) + '" ' + (done ? 'checked' : '') + ' title="' + (done ? '取消完成' : '标记完成') + '">' +
+        '<span class="ev-owner"><i class="dot c' + ph.color + '"></i>' + esc(ph.name) + '</span>' +
+        (it.owners && it.owners.length ? '<span class="ev-owners">' + esc(it.owners.join('、')) + '</span>' : '') +
+        '<span>' + it.days + ' 天</span>' +
+        '<span class="tag ' + (stCls[it.status] || '') + '">' + esc(it.status) + '</span>' +
+        '<span class="tag ' + (priCls[it.priority] || '') + '">' + esc(it.priority) + '</span>' +
+        '<span class="tag ' + (cycCls[cyc] || '') + '">' + CONST.CYCLE_LABEL[cyc] + '</span>' +
+        (overdue ? '<span class="tag r">逾期 ' + Schedule.overdueDays(it, today) + ' 天</span>' : '') +
+        '<span class="pbar"><i style="width:' + p + '%"></i></span><span>进度 ' + p + '%</span>' +
+        '<span class="ev-acts no-print">' +
+          '<button type="button" data-act="edit" data-id="' + esc(it.id) + '">编辑</button>' +
+          '<button type="button" data-act="copy" data-id="' + esc(it.id) + '">复制</button>' +
+          '<button type="button" class="danger" data-act="del" data-id="' + esc(it.id) + '">删除</button>' +
+        '</span>' +
+      '</div>' +
+      (it.note ? '<div class="ev-note">' + esc(it.note) + '</div>' : '') +
+    '</div>';
+  }
+
+  function calendar() {
+    const data = Store.get();
+    const today = Dates.today();
+    const ym = ui.calMonth;
+    const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+    const first = new Date(y, m - 1, 1);
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const gridStart = new Date(y, m - 1, 1 - first.getDay()); // 周日起始
+    const weeksCount = Math.ceil((first.getDay() + daysInMonth) / 7);
+    const phById = {};
+    data.phases.forEach(p => { phById[p.id] = p; });
+    const items = data.items
+      .filter(it => it.start && !(ui.calHideDone && it.status === '已完成'))
+      .map(it => ({ it: it, start: it.start, end: Schedule.endOf(it), ph: phById[it.phaseId] }));
+    const marksByDate = {};
+    (data.markers || []).forEach(mk => { (marksByDate[mk.date] = marksByDate[mk.date] || []).push(mk); });
+
+    let html = '<div class="cal-month"><div class="cal-wds">' +
+      ['日', '一', '二', '三', '四', '五', '六'].map((w, i) => '<div class="cal-wd' + (i === 0 || i === 6 ? ' we' : '') + '">' + w + '</div>').join('') +
+      '</div>';
+    for (let w = 0; w < weeksCount; w++) {
+      const wkStartD = new Date(gridStart);
+      wkStartD.setDate(gridStart.getDate() + w * 7);
+      const wkStart = Dates.iso(wkStartD);
+      const wkEnd = Dates.add(wkStart, 6);
+      // 日期格 + 时间点标记（点击查看详情）
+      let datesHtml = '';
+      for (let i = 0; i < 7; i++) {
+        const ds = Dates.add(wkStart, i);
+        const d = Dates.parse(ds);
+        if (d.getMonth() !== m - 1) { datesHtml += '<div class="cal-date out"></div>'; continue; }
+        const mks = marksByDate[ds] || [];
+        let markHtml = '';
+        if (mks.length) {
+          const shown = mks.slice(0, 2);
+          const extra = mks.length - shown.length;
+          markHtml = '<span class="cal-marks">' + shown.map(mk =>
+            '<span class="cal-mark" data-act="detail-marker" data-id="' + esc(mk.id) + '" title="' + esc('◆ ' + mk.title + (mk.note ? '：' + mk.note : '')) + '">◆ ' + esc(mk.title) + '</span>'
+          ).join('') + (extra > 0 ? '<span class="cal-mark more" title="' + esc(mks.slice(2).map(mk => mk.title).join('、')) + '">+' + extra + '</span>' : '') + '</span>';
+        }
+        const we = i === 0 || i === 6;
+        datesHtml += '<div class="cal-date' + (we ? ' we' : '') + (ds === today ? ' today' : '') + (mks.length ? ' has-mk' : '') + '">' + d.getDate() + markHtml + '</div>';
+      }
+      // 本周事项范围条（分泳道避免重叠）
+      const segs = [];
+      items.forEach(x => {
+        if (x.start > wkEnd || x.end < wkStart) return;
+        const s = x.start < wkStart ? wkStart : x.start;
+        const e = x.end > wkEnd ? wkEnd : x.end;
+        segs.push({ x: x, c0: Dates.diff(wkStart, s), c1: Dates.diff(wkStart, e) });
+      });
+      segs.sort((a, b) => (a.c0 - b.c0) || (b.c1 - a.c1));
+      const laneEnd = [];
+      segs.forEach(sg => {
+        let l = 0;
+        while (l < laneEnd.length && laneEnd[l] >= sg.c0) l++;
+        laneEnd[l] = sg.c1;
+        sg.lane = l;
+      });
+      const lanes = laneEnd.length;
+      let bars = '';
+      segs.forEach(sg => {
+        const it = sg.x.it;
+        const left = (sg.c0 * 100 / 7).toFixed(4);
+        const width = ((sg.c1 - sg.c0 + 1) * 100 / 7).toFixed(4);
+        bars += '<i class="cal-bar c' + sg.x.ph.color + (it.status === '已完成' ? ' done' : '') +
+          '" style="left:calc(' + left + '% + 4px);width:calc(' + width + '% - 8px);top:' + (sg.lane * 8) + 'px" data-act="detail-item" data-id="' + esc(it.id) +
+          '" title="' + esc(it.name + '｜' + Dates.cn(it.start) + '–' + Dates.cn(sg.x.end)) + '"></i>';
+      });
+      html += '<div class="cal-week"><div class="cal-dates">' + datesHtml + '</div>' +
+        '<div class="cal-lanes" style="height:' + (lanes ? lanes * 8 : 4) + 'px">' + bars + '</div></div>';
+    }
+    html += '</div>';
+    el('calendar').innerHTML = html;
+    el('calTitle').textContent = y + '年' + m + '月';
+    el('calHideDone').checked = ui.calHideDone;
+
+    // 未排期（点击查看详情）
+    const un = data.items.filter(it => !it.start);
+    const box = el('unsched');
+    if (!un.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<details id="unschedD"><summary>未排期事项（' + un.length + '）</summary>' +
+      '<div class="ulinks">' + un.map(it => {
+        const ph = phById[it.phaseId];
+        return '<button type="button" class="ulink" data-act="detail-item" data-id="' + esc(it.id) + '"><i class="dot c' + ph.color + '"></i>' + esc(it.name) + '</button>';
+      }).join('') + '</div></details>';
+    const d = el('unschedD');
+    d.open = ui.unschedOpen;
+    d.addEventListener('toggle', () => { ui.unschedOpen = d.open; });
+  }
+
+  function gantt() {
+    const data = Store.get();
+    const today = Dates.today();
+    const sc = el('gantt');
+    const info = el('ganttInfo');
+    const filteredAll = Schedule.filter(data.items, ui, today);
+    const items = filteredAll.filter(it => it.start);
+    const hiddenN = filteredAll.length - items.length;
+    const mkByDate = {};
+    (data.markers || []).forEach(mk => { (mkByDate[mk.date] = mkByDate[mk.date] || []).push(mk); });
+    if (!items.length) {
+      info.textContent = '';
+      ui.ganttTodayIdx = -1;
+      sc.innerHTML = '<div class="empty" style="margin:12px">暂无已排期事项' + (hiddenN ? '（未排期 ' + hiddenN + ' 项）' : '') + '</div>';
+      return;
+    }
+    const DW = CONST.DAY_W, NW = CONST.NAME_W;
+    const win = Schedule.ganttWindow(items, today, Object.keys(mkByDate));
+    const trackW = win.days * DW;
+    ui.ganttTodayIdx = win.todayIdx;
+    info.textContent = Dates.cn(win.start) + ' – ' + Dates.cn(win.end) + ' · ' + win.days + ' 天 · ' + items.length + ' 项' + (hiddenN ? ' · 未排期 ' + hiddenN + ' 项' : '') + ((data.markers || []).length ? ' · 标记 ' + data.markers.length : '');
+
+    // 月份表头
+    const months = [];
+    for (let i = 0; i < win.days; i++) {
+      const ds = Dates.add(win.start, i);
+      const key = ds.slice(0, 7);
+      if (!months.length || months[months.length - 1].key !== key) months.push({ key: key, count: 0 });
+      months[months.length - 1].count++;
+    }
+    const monthsHtml = months.map(mo =>
+      '<div class="g-month" style="width:' + (mo.count * DW) + 'px">' + Number(mo.key.slice(0, 4)) + '年' + Number(mo.key.slice(5, 7)) + '月</div>'
+    ).join('');
+    // 日期表头 + 背景条
+    let daysHtml = '', overlay = '';
+    for (let i = 0; i < win.days; i++) {
+      const ds = Dates.add(win.start, i);
+      const d = Dates.parse(ds);
+      const wd = (d.getDay() + 6) % 7;
+      const we = wd >= 5, td = ds === today;
+      const mks = mkByDate[ds] || [];
+      daysHtml += '<div class="g-day' + (we ? ' we' : '') + (td ? ' td' : '') + '"><b>' + d.getDate() + '</b>' + CONST.WEEK_CN[wd] +
+        (mks.length ? '<i class="g-mk-dot" data-act="detail-marker" data-id="' + esc(mks[0].id) + '" title="' + esc(mks.map(mk => '◆ ' + mk.title + (mk.note ? '：' + mk.note : '')).join('\n')) + '">◆' + (mks.length > 1 ? mks.length : '') + '</i>' : '') +
+        '</div>';
+      if (we || td) overlay += '<i class="' + (we ? 'we' : '') + ' ' + (td ? 'td' : '') + '" style="left:' + (NW + i * DW) + 'px;width:' + DW + 'px"></i>';
+      if (mks.length) overlay += '<i class="mk" style="left:' + (NW + i * DW) + 'px;width:' + DW + 'px"></i>';
+    }
+    // 行
+    let rows = '';
+    data.phases.forEach(p => {
+      const mine = Schedule.sortItems(items.filter(it => it.phaseId === p.id));
+      if (!mine.length) return;
+      const collapsed = ui.ganttCollapsed.has(p.id);
+      rows += '<div class="g-row g-ph" data-act="g-collapse" data-phase="' + esc(p.id) + '" title="点击收起 / 展开该阶段">' +
+        '<div class="g-name"><i class="dot c' + p.color + '"></i><span>' + (collapsed ? '▸' : '▾') + ' ' + esc(p.name) + '</span><span class="muted">' + mine.length + ' 项</span></div>' +
+        '<div class="g-track" style="width:' + trackW + 'px"></div></div>';
+      if (collapsed) return;
+      mine.forEach(it => {
+        const s = Dates.diff(win.start, it.start);
+        const len = Math.max(1, +it.days || 1);
+        const left = s * DW + 2;
+        const width = Math.max(8, len * DW - 4);
+        const prog = Math.max(0, Math.min(100, +it.progress || 0));
+        const end = Schedule.endOf(it);
+        const overdue = Schedule.isOverdue(it, today);
+        const ownerTxt = (it.owners && it.owners.length) ? it.owners.join('、') : '';
+        const title = it.name + '｜' + Dates.cn(it.start) + ' ~ ' + Dates.cn(end) + '（' + it.days + ' 天）｜进度 ' + prog + '%｜' + it.status + (ownerTxt ? '｜' + ownerTxt : '');
+        rows += '<div class="g-row" data-id="' + esc(it.id) + '">' +
+          '<div class="g-name"><b>' + esc(it.name) + '</b><small>' + esc(ownerTxt || '未指定负责人') + ' · ' + prog + '% · ' + esc(it.status) + '</small></div>' +
+          '<div class="g-track" style="width:' + trackW + 'px"><div class="g-bar c' + p.color + (it.status === '已完成' ? ' done' : '') + (overdue ? ' overdue' : '') +
+          '" style="left:' + left + 'px;width:' + width + 'px" data-act="detail-item" data-id="' + esc(it.id) + '" title="' + esc(title) + '">' +
+          '<i class="g-fill" style="width:' + prog + '%"></i><span>' + esc(it.name) + '</span></div></div></div>';
+      });
+    });
+    const keep = ui.ganttScrolled ? sc.scrollLeft : null;
+    sc.innerHTML = '<div class="g-inner" style="width:' + (NW + win.days * DW) + 'px">' +
+      '<div class="g-head"><div class="g-corner">事项 / ' + win.days + ' 天</div>' +
+      '<div class="g-axis" style="width:' + (win.days * DW) + 'px"><div class="g-months">' + monthsHtml + '</div><div class="g-days">' + daysHtml + '</div></div></div>' +
+      '<div class="g-body"><div class="g-overlay">' + overlay + '</div>' + rows + '</div></div>';
+    if (keep !== null) sc.scrollLeft = keep;
+    else { ui.ganttScrolled = true; scrollToToday(); }
+  }
+
+  function scrollToToday() {
+    const sc = el('gantt');
+    if (ui.ganttTodayIdx < 0) return;
+    sc.scrollLeft = Math.max(0, ui.ganttTodayIdx * CONST.DAY_W - 160);
+  }
+
+  function dataPanel() {
+    const st = Sync.state();
+    const lines = [];
+    lines.push('本地保存：' + (App.lastLocalSave ? fmtTime(App.lastLocalSave) : '—'));
+    lines.push('线上版本：' + (st.remoteUpdatedAt ? fmtTime(st.remoteUpdatedAt) : (st.hasRemote ? '已读取' : '—')));
+    lines.push('上次发布：' + (st.lastPublishedAt ? fmtTime(st.lastPublishedAt) : '—'));
+    const statusText = {
+      local: '未配置 GitHub',
+      ready: '待发布',
+      dirty: '待发布',
+      publishing: '发布中…',
+      synced: '已同步',
+      error: '发布失败：' + st.lastError
+    }[st.status] || st.status;
+    lines.push('状态：' + statusText + (st.remoteError ? '（' + st.remoteError + '）' : ''));
+    let html = lines.map(l => '<div>' + esc(l) + '</div>').join('');
+    if (st.lastCommitUrl) html += '<div><a href="' + esc(st.lastCommitUrl) + '" target="_blank" rel="noopener">最近提交 ↗</a></div>';
+    el('syncSummary').innerHTML = html;
+    el('btnPublish').disabled = !st.configured || st.publishing;
+    el('btnPull').disabled = st.publishing || !/^https?:$/.test(location.protocol);
+  }
+
+  function phaseModal() {
+    const data = Store.get();
+    el('phaseList').innerHTML = data.phases.map((p, i) => {
+      const n = data.items.filter(it => it.phaseId === p.id).length;
+      return '<div class="ph-row">' +
+        '<i class="dot c' + p.color + '"></i>' +
+        '<input type="text" data-role="ph-name" data-id="' + esc(p.id) + '" value="' + esc(p.name) + '" maxlength="30" aria-label="阶段名称">' +
+        '<span class="pn muted">' + n + ' 项</span>' +
+        '<button type="button" data-act="p-up" data-id="' + esc(p.id) + '"' + (i === 0 ? ' disabled' : '') + ' title="上移">↑</button>' +
+        '<button type="button" data-act="p-down" data-id="' + esc(p.id) + '"' + (i === data.phases.length - 1 ? ' disabled' : '') + ' title="下移">↓</button>' +
+        '<button type="button" class="danger" data-act="p-del" data-id="' + esc(p.id) + '">删除</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  function ownerModal() {
+    const data = Store.get();
+    el('ownerListBox').innerHTML = data.owners.length ? data.owners.map(o => {
+      const n = data.items.filter(it => (it.owners || []).includes(o)).length;
+      return '<div class="ph-row">' +
+        '<input type="text" data-role="ow-name" data-id="' + esc(o) + '" value="' + esc(o) + '" maxlength="20" aria-label="负责人名称">' +
+        '<span class="pn muted">' + n + ' 项</span>' +
+        '<button type="button" class="danger" data-act="o-del" data-id="' + esc(o) + '">删除</button>' +
+        '</div>';
+    }).join('') : '<div class="empty" style="padding:10px">暂无负责人</div>';
+  }
+
+  function markerList() {
+    const data = Store.get();
+    const box = el('markerList');
+    const list = (data.markers || []).slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    if (!list.length) { box.innerHTML = ''; return; }
+    box.innerHTML = list.map(m =>
+      '<div class="mk-item" data-act="mk-edit" data-id="' + esc(m.id) + '">' +
+        '<span class="mk-dia">◆</span>' +
+        '<b class="mk-title">' + esc(m.title) + '</b>' +
+        '<span class="mk-date">' + esc(Dates.cn(m.date)) + '</span>' +
+        '<span class="mk-note">' + esc(m.note || '') + '</span>' +
+        '<span class="mk-acts no-print">' +
+          '<button type="button" data-act="mk-edit" data-id="' + esc(m.id) + '">编辑</button>' +
+          '<button type="button" class="danger" data-act="mk-del" data-id="' + esc(m.id) + '">删除</button>' +
+        '</span>' +
+      '</div>'
+    ).join('');
+  }
+
+  function detailItem(id) {
+    const data = Store.get();
+    const it = Store.item(id);
+    if (!it) return;
+    const today = Dates.today();
+    const ph = data.phases.find(p => p.id === it.phaseId) || data.phases[0];
+    const end = Schedule.endOf(it);
+    const cyc = Schedule.cycleOf(it, today);
+    const overdue = Schedule.isOverdue(it, today);
+    const p = Math.max(0, Math.min(100, +it.progress || 0));
+    const ownerTxt = (it.owners && it.owners.length) ? it.owners.join('、') : '—';
+    const rows = [];
+    rows.push(['阶段', '<span class="ev-owner"><i class="dot c' + ph.color + '"></i>' + esc(ph.name) + '</span>']);
+    rows.push(['负责人', esc(ownerTxt)]);
+    rows.push(['日期', it.start ? esc(Dates.cn(it.start) + ' – ' + Dates.cn(end) + '（' + it.days + ' 天）') : esc('未排期（' + it.days + ' 天）')]);
+    let stTags = '<span class="tag ' + (stCls[it.status] || '') + '">' + esc(it.status) + '</span>' +
+      ' <span class="tag ' + (priCls[it.priority] || '') + '">' + esc(it.priority) + '</span>' +
+      ' <span class="tag ' + (cycCls[cyc] || '') + '">' + CONST.CYCLE_LABEL[cyc] + '</span>';
+    if (overdue) stTags += ' <span class="tag r">逾期 ' + Schedule.overdueDays(it, today) + ' 天</span>';
+    rows.push(['状态', stTags]);
+    rows.push(['进度', '<span class="pbar"><i style="width:' + p + '%"></i></span> ' + p + '%']);
+    if (it.note) rows.push(['备注', esc(it.note)]);
+    el('detailTitle').textContent = it.name;
+    el('detailBody').innerHTML = rows.map(r => '<div class="d-row"><span class="d-k">' + r[0] + '</span><div class="d-v">' + r[1] + '</div></div>').join('');
+    openModal('detailModal');
+  }
+
+  function detailMarker(id) {
+    const m = Store.marker(id);
+    if (!m) return;
+    el('detailTitle').textContent = m.title;
+    el('detailBody').innerHTML =
+      '<div class="d-row"><span class="d-k">类型</span><div class="d-v"><span class="tag y">◆ 标记</span></div></div>' +
+      '<div class="d-row"><span class="d-k">日期</span><div class="d-v">' + esc(Dates.cn(m.date)) + '</div></div>' +
+      (m.note ? '<div class="d-row"><span class="d-k">备注</span><div class="d-v">' + esc(m.note) + '</div></div>' : '');
+    openModal('detailModal');
+  }
+
+  function all() {
+    pill();
+    metrics();
+    filters();
+    list();
+    markerList();
+    calendar();
+    gantt();
+    dataPanel();
+  }
+
+  return { all, pill, metrics, filters, list, calendar, gantt, dataPanel, phaseModal, ownerModal, markerList, detailItem, detailMarker, scrollToToday };
+})();
+
+/* ===================== 弹窗工具 ===================== */
+function openModal(id) {
+  el(id).hidden = false;
+  document.body.classList.add('modal-open');
+}
+function closeModal(id) {
+  el(id).hidden = true;
+  if (!document.querySelector('.modal-mask:not([hidden])')) document.body.classList.remove('modal-open');
+}
+
+/* ===================== 事项编辑弹窗 ===================== */
+const Editor = (() => {
+  let mode = 'new', editingId = null;
+  const F = () => el('itemForm').elements;
+
+  function phaseOptions(sel) {
+    const phases = Store.get().phases;
+    const sig = phases.map(p => p.id + ':' + p.name).join('|');
+    if (sel.dataset.sig !== sig) {
+      sel.innerHTML = phases.map(p => '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>').join('');
+      sel.dataset.sig = sig;
+    }
+  }
+  function syncEnd() {
+    const e = F();
+    const start = Dates.normalize(e.start.value);
+    const days = Math.max(1, Math.round(+e.days.value || 1));
+    e.end.value = start ? Dates.add(start, days - 1) : '—';
+  }
+  function renderOwnerPicks(selected) {
+    const list = Store.get().owners || [];
+    const box = el('ownerPicks');
+    if (!list.length) { box.innerHTML = '<span class="none">暂无负责人，可在“管理负责人”中添加</span>'; return; }
+    box.innerHTML = list.map(o =>
+      '<label class="owner-pick"><input type="checkbox" value="' + esc(o) + '"' + (selected.includes(o) ? ' checked' : '') + '><span>' + esc(o) + '</span></label>'
+    ).join('');
+  }
+  function open(item) {
+    mode = item ? 'edit' : 'new';
+    editingId = item ? item.id : null;
+    const e = F();
+    const phases = Store.get().phases;
+    phaseOptions(e.phaseId);
+    const src = item || {
+      name: '', phaseId: (ui.phaseId !== 'all' ? ui.phaseId : phases[0].id),
+      owners: [], priority: '中', start: '', days: 1, progress: 0, status: '未开始', note: ''
+    };
+    e.name.value = src.name || '';
+    e.phaseId.value = src.phaseId;
+    if (e.phaseId.value !== src.phaseId) e.phaseId.value = phases[0].id;
+    renderOwnerPicks(src.owners || []);
+    e.priority.value = src.priority || '中';
+    e.status.value = src.status || '未开始';
+    e.start.value = src.start || '';
+    e.days.value = src.days || 1;
+    e.progress.value = src.progress || 0;
+    e.note.value = src.note || '';
+    el('itemModalTitle').textContent = item ? '编辑事项' : '新增事项';
+    el('progOut').textContent = (src.progress || 0) + '%';
+    el('mDel').hidden = !item;
+    el('mCopy').hidden = !item;
+    syncEnd();
+    openModal('itemModal');
+    setTimeout(() => e.name.focus(), 30);
+  }
+  function read() {
+    const e = F();
+    let status = e.status.value;
+    let progress = Math.max(0, Math.min(100, Math.round(+e.progress.value || 0)));
+    if (status === '已完成') progress = 100;
+    return {
+      name: e.name.value.trim(),
+      phaseId: e.phaseId.value,
+      owners: Array.prototype.map.call(el('ownerPicks').querySelectorAll('input:checked'), x => x.value),
+      priority: e.priority.value,
+      status: status,
+      start: Dates.normalize(e.start.value),
+      days: Math.max(1, Math.min(3650, Math.round(+e.days.value || 1))),
+      progress: progress,
+      note: e.note.value.trim()
+    };
+  }
+  function submit(ev) {
+    ev.preventDefault();
+    const patch = read();
+    if (!patch.name) { F().name.focus(); Toast.show('请填写事项名称', true); return; }
+    if (mode === 'edit') Store.updateItem(editingId, patch);
+    else Store.addItem(patch);
+    closeModal('itemModal');
+    Toast.show('已保存');
+  }
+  function copyCurrent() {
+    const patch = read();
+    if (!patch.name) { F().name.focus(); Toast.show('请先填写事项名称', true); return; }
+    patch.name = patch.name + '（副本）';
+    patch.status = '未开始';
+    patch.progress = 0;
+    const created = Store.addItem(patch);
+    closeModal('itemModal');
+    Toast.show('已复制');
+    if (created) open(Store.item(created.id));
+  }
+  async function deleteCurrent() {
+    if (!editingId) return;
+    const it = Store.item(editingId);
+    if (!it) return;
+    if (!(await Dialog.confirm('删除「' + it.name + '」？', { title: '删除事项', okText: '删除' }))) return;
+    closeModal('itemModal');
+    Store.removeItem(editingId);
+    Toast.show('已删除');
+  }
+  function onInput(ev) {
+    const t = ev.target;
+    if (!t || !t.name) return;
+    const e = F();
+    if (t.name === 'start' || t.name === 'days') syncEnd();
+    if (t.name === 'progress') {
+      const v = Math.max(0, Math.min(100, Math.round(+t.value || 0)));
+      el('progOut').textContent = v + '%';
+      if (v === 100) e.status.value = '已完成';
+      else if (e.status.value === '已完成') e.status.value = '进行中';
+      else if (v > 0 && e.status.value === '未开始') e.status.value = '进行中';
+    }
+    if (t.name === 'status') {
+      if (t.value === '已完成') { e.progress.value = 100; el('progOut').textContent = '100%'; }
+      else if (t.value === '未开始') { e.progress.value = 0; el('progOut').textContent = '0%'; }
+    }
+  }
+  return { open, submit, onInput, copyCurrent, deleteCurrent };
+})();
+
+/* ===================== 标记编辑弹窗 ===================== */
+const MarkerEditor = (() => {
+  let editingId = null;
+  const F = () => el('markerForm').elements;
+  function open(m) {
+    editingId = m ? m.id : null;
+    const e = F();
+    e.mTitle.value = m ? m.title : '';
+    e.mDate.value = m ? m.date : '';
+    e.mNote.value = m ? m.note : '';
+    el('markerModalTitle').textContent = m ? '编辑标记' : '新增标记';
+    el('mkDelBtn').hidden = !m;
+    openModal('markerModal');
+    setTimeout(() => e.mTitle.focus(), 30);
+  }
+  function submit(ev) {
+    ev.preventDefault();
+    const e = F();
+    const title = e.mTitle.value.trim();
+    const date = Dates.normalize(e.mDate.value);
+    if (!title) { e.mTitle.focus(); Toast.show('请填写标记名称', true); return; }
+    if (!date) { e.mDate.focus(); Toast.show('请选择日期', true); return; }
+    if (editingId) Store.updateMarker(editingId, { title: title, date: date, note: e.mNote.value.trim() });
+    else Store.addMarker({ title: title, date: date, note: e.mNote.value.trim() });
+    closeModal('markerModal');
+    Toast.show('已保存');
+  }
+  async function delCurrent() {
+    if (!editingId) return;
+    const m = Store.marker(editingId);
+    if (!m) return;
+    if (!(await Dialog.confirm('删除标记「' + m.title + '」？', { title: '删除标记', okText: '删除' }))) return;
+    closeModal('markerModal');
+    Store.removeMarker(editingId);
+    Toast.show('已删除');
+  }
+  return { open, submit, delCurrent };
+})();
+
+/* ===================== 汇报长图导出（Canvas 绘制前三个区块） ===================== */
+const Report = (() => {
+  const FONT = '"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif';
+  const C = {
+    ink: '#16323c', muted: '#4e6a71', soft: '#f2f8f7', line: '#dbe4e4',
+    hero: '#102f3b', mint: '#96edd1', teal: '#057364', red: '#b23a2e', blue: '#1f6fe0',
+    weekend: '#c0504d', amberInk: '#8a5200', amberBg: '#fff4dd', amberLine: '#e2b96a'
+  };
+  const PHASE = [
+    { pc: '#057364', pcs: '#e0f2ee' }, { pc: '#2f6fb5', pcs: '#e6effa' }, { pc: '#b26a00', pcs: '#fff1d6' },
+    { pc: '#6a4fb3', pcs: '#efeafb' }, { pc: '#b23a2e', pcs: '#fdeceb' }, { pc: '#0e7b8c', pcs: '#e1f3f6' },
+    { pc: '#3d7a2f', pcs: '#e9f5e3' }, { pc: '#8a5a2b', pcs: '#f6ece1' }, { pc: '#49646b', pcs: '#e9eff0' }
+  ];
+  const STATUS_TAG = { '未开始': ['#eef2f2', '#5b7078'], '进行中': ['#e6effa', '#245a96'], '已完成': ['#e5f5ee', '#066a53'], '挂起': ['#fff4dd', '#8a5200'] };
+  const PRI_TAG = { '高': ['#fdeceb', '#a63226'], '中': ['#e8f1f1', '#0a6059'], '低': ['#eef2f2', '#5b7078'] };
+  const phColor = p => PHASE[(p && Number.isInteger(p.color) ? p.color : 0) % PHASE.length];
+
+  function rrPath(ctx, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // draw=false 时只做排版测量，返回内容总高度
+  function paint(ctx, W, draw) {
+    const P = 40, cw = W - P * 2;
+    const data = Store.get();
+    const today = Dates.today();
+    const s = Schedule.stats(data.items, today);
+    const phById = {};
+    data.phases.forEach(p => { phById[p.id] = p; });
+    const now = new Date();
+
+    const tf = (size, weight) => (weight || '400') + ' ' + size + 'px ' + FONT;
+    const tw = (str, size, weight) => { ctx.font = tf(size, weight); return ctx.measureText(String(str == null ? '' : str)).width; };
+    const clip = (str, maxW, size, weight) => {
+      str = String(str == null ? '' : str);
+      if (tw(str, size, weight) <= maxW) return str;
+      let lo = 0, hi = str.length;
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (tw(str.slice(0, mid) + '…', size, weight) <= maxW) lo = mid; else hi = mid - 1;
+      }
+      return str.slice(0, lo) + '…';
+    };
+    const wrap = (str, maxW, size, weight) => {
+      str = String(str == null ? '' : str);
+      const lines = [];
+      let cur = '';
+      for (const ch of str) {
+        if (ch === '\n') { lines.push(cur); cur = ''; continue; }
+        if (cur && tw(cur + ch, size, weight) > maxW) { lines.push(cur); cur = ch; }
+        else cur += ch;
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    };
+    const box = (x, y, w, h, r, fill, stroke, lw) => {
+      if (!draw) return;
+      rrPath(ctx, x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+    };
+    const text = (str, x, y, size, weight, color, align) => {
+      if (!draw) return;
+      ctx.font = tf(size, weight);
+      ctx.fillStyle = color;
+      ctx.textBaseline = 'top';
+      ctx.textAlign = align || 'left';
+      ctx.fillText(String(str), x, y);
+      ctx.textAlign = 'left';
+    };
+    const tag = (str, x, y, bg, fg) => {
+      const w = tw(str, 11, '700') + 14;
+      box(x, y, w, 18, 9, bg);
+      text(str, x + 7, y + 2.5, 11, '700', fg);
+      return w;
+    };
+    const layoutFlow = (maxW, items) => {
+      const out = [];
+      let x = 0, y = 0;
+      items.forEach(it => {
+        const w = it.tag ? tw(it.text, 11, '700') + 14 : tw(it.text, 12.5, '500');
+        if (x + w > maxW && x > 0) { x = 0; y += 23; }
+        out.push({ it: it, x: x, y: y, w: w });
+        x += w + 8;
+      });
+      return { items: out, endY: y + 23 };
+    };
+    const drawFlow = (layout, ox, oy) => {
+      if (!draw) return;
+      layout.items.forEach(o => {
+        if (o.it.tag) tag(o.it.text, ox + o.x, oy + o.y, o.it.bg, o.it.fg);
+        else text(o.it.text, ox + o.x, oy + o.y + 3, 12.5, '500', C.muted);
+      });
+    };
+
+    /* ---------- 顶部标题与指标 ---------- */
+    const chips = [
+      '事项 ' + s.total, '已完成 ' + s.done + '/' + s.total, '进行中 ' + s.doing,
+      '逾期 ' + s.overdue, '本周 ' + s.week, '未排期 ' + s.unsched,
+      '平均进度 ' + s.avg + '%', '排期 ' + (s.minS ? (Dates.short(s.minS) + '–' + Dates.short(s.maxE)) : '—')
+    ];
+    const chipSpots = [];
+    let cx = P, cRow = 0;
+    chips.forEach(ch => {
+      const w = tw(ch, 14, '600') + 24;
+      if (cx + w > W - P) { cx = P; cRow++; }
+      chipSpots.push({ text: ch, x: cx, row: cRow, w: w });
+      cx += w + 8;
+    });
+    const HEAD_H = 112 + (cRow + 1) * 32 + 8;
+    if (draw) { ctx.fillStyle = C.hero; ctx.fillRect(0, 0, W, HEAD_H); }
+    text('PM 进度排期', P, 24, 15, '700', C.mint);
+    text('网吧筹备', P, 50, 40, '700', '#ffffff');
+    text('更新 ' + Dates.iso(now) + ' ' + Dates.pad(now.getHours()) + ':' + Dates.pad(now.getMinutes()), W - P, 54, 15, '600', C.mint, 'right');
+    chipSpots.forEach(c => {
+      const cy2 = 112 + c.row * 32;
+      box(c.x, cy2, c.w, 26, 13, 'rgba(255,255,255,.14)');
+      text(c.text, c.x + 12, cy2 + 6, 14, '600', '#e8f4f2');
+    });
+    let y = HEAD_H + 26;
+    const section = (title, sub) => {
+      if (draw) { ctx.fillStyle = C.teal; rrPath(ctx, P, y + 2, 5, 20, 2.5); ctx.fill(); }
+      text(title, P + 14, y, 19, '700', C.ink);
+      if (sub) text(sub, P + 14 + tw(title, 19, '700') + 12, y + 6, 13, '500', C.muted);
+      y += 34;
+    };
+
+    /* ---------- 日历 ---------- */
+    const ym = ui.calMonth;
+    const cy = Number(ym.slice(0, 4)), cm = Number(ym.slice(5, 7));
+    section('日历', cy + '年' + cm + '月');
+    const first = new Date(cy, cm - 1, 1);
+    const daysInMonth = new Date(cy, cm, 0).getDate();
+    const gridStart = new Date(cy, cm - 1, 1 - first.getDay());
+    const weeksCount = Math.ceil((first.getDay() + daysInMonth) / 7);
+    const calItems = data.items
+      .filter(it => it.start && !(ui.calHideDone && it.status === '已完成'))
+      .map(it => ({ it: it, start: it.start, end: Schedule.endOf(it), ph: phById[it.phaseId] }));
+    const marksByDate = {};
+    (data.markers || []).forEach(mk => { (marksByDate[mk.date] = marksByDate[mk.date] || []).push(mk); });
+    const calPad = 16;
+    const colW = (cw - calPad * 2) / 7;
+    const weeks = [];
+    let calBodyH = 30;
+    for (let w = 0; w < weeksCount; w++) {
+      const d0 = new Date(gridStart); d0.setDate(gridStart.getDate() + w * 7);
+      const wkStart = Dates.iso(d0), wkEnd = Dates.add(wkStart, 6);
+      const segs = [];
+      calItems.forEach(x => {
+        if (x.start > wkEnd || x.end < wkStart) return;
+        const a = x.start < wkStart ? wkStart : x.start;
+        const b = x.end > wkEnd ? wkEnd : x.end;
+        segs.push({ x: x, c0: Dates.diff(wkStart, a), c1: Dates.diff(wkStart, b) });
+      });
+      segs.sort((a, b) => (a.c0 - b.c0) || (b.c1 - a.c1));
+      const laneEnd = [];
+      segs.forEach(sg => {
+        let l = 0;
+        while (l < laneEnd.length && laneEnd[l] >= sg.c0) l++;
+        laneEnd[l] = sg.c1;
+        sg.lane = l;
+      });
+      const h = 54 + (laneEnd.length ? laneEnd.length * 8 + 2 : 6);
+      weeks.push({ wkStart: wkStart, segs: segs, h: h });
+      calBodyH += h;
+    }
+    const calTop = y;
+    box(P, calTop, cw, calBodyH + 8, 12, '#ffffff', C.line, 1);
+    ['日', '一', '二', '三', '四', '五', '六'].forEach((wd, i) => {
+      text(wd, P + calPad + i * colW + colW / 2, calTop + 8, 13, '600', (i === 0 || i === 6) ? C.weekend : C.muted, 'center');
+    });
+    y = calTop + 30;
+    weeks.forEach(wk => {
+      for (let i = 0; i < 7; i++) {
+        const ds = Dates.add(wk.wkStart, i);
+        const d = Dates.parse(ds);
+        if (d.getMonth() !== cm - 1) continue;
+        const mks = marksByDate[ds] || [];
+        const midX = P + calPad + i * colW + colW / 2;
+        const isToday = ds === today, we = i === 0 || i === 6;
+        text(String(d.getDate()), midX, y + 4, 19, isToday ? '700' : '500', isToday ? C.blue : (we ? C.weekend : C.ink), 'center');
+        if (mks.length) {
+          const chTxt = clip('◆ ' + mks[0].title + (mks.length > 1 ? ' +' + (mks.length - 1) : ''), colW - 12, 11, '700');
+          const chW = tw(chTxt, 11, '700') + 12;
+          const chX = midX - chW / 2, chY = y + 34;
+          box(chX, chY, chW, 16, 5, C.amberBg, C.amberLine, 1);
+          text(chTxt, chX + 6, chY + 2, 11, '700', C.amberInk);
+        }
+      }
+      wk.segs.forEach(sg => {
+        const it = sg.x.it;
+        const bx = P + calPad + sg.c0 * colW + 4;
+        const bw = Math.max(6, (sg.c1 - sg.c0 + 1) * colW - 8);
+        const by = y + 54 + sg.lane * 8;
+        if (draw) {
+          ctx.save();
+          if (it.status === '已完成') ctx.globalAlpha = 0.3;
+          rrPath(ctx, bx, by, bw, 5, 2.5);
+          ctx.fillStyle = phColor(sg.x.ph).pc;
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+      y += wk.h;
+    });
+    y += 8 + 14;
+
+    /* ---------- 甘特图 ---------- */
+    section('甘特图');
+    const gItems = data.items.filter(it => it.start);
+    const mkByDate = {};
+    (data.markers || []).forEach(mk => { (mkByDate[mk.date] = mkByDate[mk.date] || []).push(mk); });
+    if (!gItems.length) {
+      box(P, y, cw, 60, 12, '#fafcfc', '#abc3c4', 1);
+      text('暂无已排期事项', W / 2, y + 20, 14, '500', C.muted, 'center');
+      y += 60 + 20;
+    } else {
+      const win = Schedule.ganttWindow(gItems, today, Object.keys(mkByDate));
+      const labelW = 236;
+      const bodyX = P + labelW;
+      const tlW = cw - labelW;
+      const dayW = tlW / win.days;
+      const gTop = y;
+      const axisH = 26;
+      // 标记标签（分道避让）
+      const mkList = [];
+      Object.keys(mkByDate).sort().forEach(ds => {
+        if (ds < win.start || ds > win.end) return;
+        const idx = Dates.diff(win.start, ds);
+        mkByDate[ds].forEach(mk => mkList.push({ mk: mk, idx: idx, x: bodyX + idx * dayW + dayW / 2 }));
+      });
+      mkList.sort((a, b) => a.x - b.x);
+      const mkLaneEnd = [];
+      mkList.forEach(o => {
+        o.w = tw('◆ ' + o.mk.title, 11, '700') + 12;
+        let l = 0;
+        while (mkLaneEnd[l] != null && mkLaneEnd[l] > o.x - o.w / 2 - 6) l++;
+        mkLaneEnd[l] = o.x + o.w / 2;
+        o.lane = l;
+      });
+      const mkH = mkList.length ? (mkLaneEnd.length * 18 + 6) : 0;
+      // 行
+      const rows = [];
+      data.phases.forEach(p => {
+        const mine = Schedule.sortItems(gItems.filter(it => it.phaseId === p.id));
+        if (!mine.length) return;
+        rows.push({ type: 'ph', ph: p, count: mine.length });
+        mine.forEach(it => rows.push({ type: 'it', it: it, ph: p }));
+      });
+      const mkTop = gTop + axisH;
+      const bodyTop = mkTop + mkH;
+      const bodyH = rows.reduce((h, r) => h + (r.type === 'ph' ? 26 : 30), 0);
+      box(P, gTop, cw, axisH + mkH + bodyH + 4, 12, '#ffffff', C.line, 1);
+      // 周末底色、周分隔线、今日线
+      if (draw) {
+        for (let i = 0; i < win.days; i++) {
+          const ds = Dates.add(win.start, i);
+          const wd = (Dates.parse(ds).getDay() + 6) % 7;
+          const x = bodyX + i * dayW;
+          if (wd >= 5 && dayW >= 3) { ctx.fillStyle = 'rgba(73,100,107,.05)'; ctx.fillRect(x, bodyTop, dayW, bodyH); }
+          if (wd === 0 && i > 0) { ctx.fillStyle = '#e6eeee'; ctx.fillRect(x, bodyTop, 1, bodyH); }
+        }
+        if (win.todayIdx >= 0) {
+          ctx.fillStyle = 'rgba(5,115,100,.75)';
+          ctx.fillRect(bodyX + (win.todayIdx + 0.5) * dayW, gTop + axisH, 1.5, mkH + bodyH);
+        }
+      }
+      // 轴刻度
+      let step = 30;
+      [1, 2, 3, 5, 7, 10, 14, 21, 30, 60, 90].forEach(st => { if (st * dayW >= 34 && step === 30) step = st; });
+      for (let i = 0; i < win.days; i += step) {
+        const ds = Dates.add(win.start, i);
+        const x = bodyX + i * dayW;
+        if (draw && i > 0) { ctx.fillStyle = '#edf2f2'; ctx.fillRect(x, gTop + 4, 1, axisH - 4); }
+        const col = ds === today ? C.teal : C.muted;
+        if (x + 42 > P + cw) text(Dates.short(ds), P + cw - 4, gTop + 6, 11, '600', col, 'right');
+        else text(Dates.short(ds), x + 3, gTop + 6, 11, '600', col);
+      }
+      // 标记标签与虚线
+      mkList.forEach(o => {
+        if (draw) {
+          ctx.save();
+          ctx.strokeStyle = C.amberLine;
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(o.x, mkTop + o.lane * 18 + 18);
+          ctx.lineTo(o.x, bodyTop + bodyH);
+          ctx.stroke();
+          ctx.restore();
+        }
+        const lx = Math.min(W - P - o.w, Math.max(bodyX, o.x - o.w / 2));
+        const ly = mkTop + 2 + o.lane * 18;
+        box(lx, ly, o.w, 16, 5, C.amberBg, C.amberLine, 1);
+        text(clip('◆ ' + o.mk.title, o.w - 12, 11, '700'), lx + 6, ly + 2, 11, '700', C.amberInk);
+      });
+      // 行内容
+      let ry = bodyTop;
+      rows.forEach(r => {
+        const ph = phColor(r.ph);
+        if (r.type === 'ph') {
+          if (draw) { ctx.fillStyle = '#f2f8f7'; ctx.fillRect(P + 1, ry, cw - 2, 26); }
+          if (draw) { rrPath(ctx, P + 12, ry + 9, 9, 9, 4.5); ctx.fillStyle = ph.pc; ctx.fill(); }
+          text(clip(r.ph.name, labelW - 110, 13, '700'), P + 28, ry + 5, 13, '700', '#0a6059');
+          text(r.count + ' 项', P + labelW - 12, ry + 6, 12, '500', C.muted, 'right');
+          ry += 26;
+        } else {
+          const it = r.it;
+          const sIdx = Dates.diff(win.start, it.start);
+          const len = Math.max(1, +it.days || 1);
+          const bx = bodyX + sIdx * dayW + 1;
+          const bw = Math.max(3, len * dayW - 2);
+          const by = ry + 6;
+          const prog = Math.max(0, Math.min(100, +it.progress || 0));
+          const overdue = Schedule.isOverdue(it, today);
+          if (draw) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(P + 1, ry, labelW - 1, 30);
+            ctx.fillStyle = '#edf2f2';
+            ctx.fillRect(P + 1, ry + 29, cw - 2, 1);
+            ctx.fillRect(P + labelW, ry, 1, 30);
+            ctx.save();
+            if (it.status === '已完成') ctx.globalAlpha = 0.5;
+            rrPath(ctx, bx, by, bw, 18, 4);
+            ctx.fillStyle = ph.pcs;
+            ctx.fill();
+            if (prog > 0) {
+              ctx.save();
+              rrPath(ctx, bx, by, bw, 18, 4);
+              ctx.clip();
+              ctx.globalAlpha = 0.24;
+              ctx.fillStyle = ph.pc;
+              ctx.fillRect(bx, by, bw * prog / 100, 18);
+              ctx.restore();
+            }
+            ctx.fillStyle = ph.pc;
+            ctx.fillRect(bx, by, Math.min(3, bw), 18);
+            if (overdue) {
+              rrPath(ctx, bx + 0.75, by + 0.75, Math.max(1, bw - 1.5), 16.5, 3.5);
+              ctx.strokeStyle = C.red;
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+          text(clip(it.name, labelW - 20, 13, '600'), P + 12, ry + 7, 13, '600', C.ink);
+          if (bw >= 46) text(clip(it.name, bw - 12, 11, '600'), bx + 7, ry + 9.5, 11, '600', C.ink);
+          ry += 30;
+        }
+      });
+      y = bodyTop + bodyH + 4 + 20;
+    }
+
+    /* ---------- 事项列表 ---------- */
+    section('事项列表', '共 ' + data.items.length + ' 项');
+    let anyItem = false;
+    data.phases.forEach(p => {
+      const mine = Schedule.sortItems(data.items.filter(it => it.phaseId === p.id));
+      if (!mine.length) return;
+      anyItem = true;
+      const col = phColor(p);
+      if (draw) { rrPath(ctx, P + 2, y + 7, 9, 9, 4.5); ctx.fillStyle = col.pc; ctx.fill(); }
+      text(clip(p.name, cw - 80, 15, '700'), P + 18, y + 2, 15, '700', '#164f4b');
+      const doneN = mine.filter(i => i.status === '已完成').length;
+      text(doneN + '/' + mine.length, W - P, y + 4, 12.5, '500', C.muted, 'right');
+      y += 26;
+      mine.forEach(it => {
+        const end = Schedule.endOf(it);
+        const cyc = Schedule.cycleOf(it, today);
+        const overdue = Schedule.isOverdue(it, today);
+        const prog = Math.max(0, Math.min(100, +it.progress || 0));
+        const range = it.start ? (Dates.short(it.start) + '–' + Dates.short(end)) : '未排期';
+        const padX = 18;
+        const innerX = P + padX, innerW = cw - padX - 16;
+        const rangeW = tw(range, 13, '600');
+        const nameMaxW = Math.max(60, innerW - rangeW - 16);
+        const tags = [];
+        if (it.owners && it.owners.length) tags.push({ text: it.owners.join('、') });
+        tags.push({ text: it.days + ' 天' });
+        const stT = STATUS_TAG[it.status] || STATUS_TAG['未开始'];
+        tags.push({ tag: true, text: it.status, bg: stT[0], fg: stT[1] });
+        const prT = PRI_TAG[it.priority] || PRI_TAG['中'];
+        tags.push({ tag: true, text: it.priority, bg: prT[0], fg: prT[1] });
+        tags.push({ tag: true, text: CONST.CYCLE_LABEL[cyc], bg: '#e8f1f1', fg: '#0a6059' });
+        if (overdue) tags.push({ tag: true, text: '逾期 ' + Schedule.overdueDays(it, today) + ' 天', bg: '#fdeceb', fg: '#a63226' });
+        tags.push({ text: '进度 ' + prog + '%' });
+        const meta = layoutFlow(innerW, tags);
+        let noteLines = it.note ? wrap(it.note, innerW, 12.5, '500') : [];
+        if (noteLines.length > 2) {
+          noteLines = noteLines.slice(0, 2);
+          noteLines[1] = clip(noteLines[1] + '…', innerW, 12.5, '500');
+        }
+        const noteH = noteLines.length ? (noteLines.length * 18 + 4) : 0;
+        const cardH = 36 + meta.endY + noteH + 10;
+        box(P, y, cw, cardH, 10, col.pcs);
+        box(P, y, 5, cardH, 2.5, col.pc);
+        text(clip(it.name, nameMaxW, 16.5, '600'), innerX, y + 12, 16.5, '600', C.ink);
+        text(range, W - P - 16, y + 14, 13, '600', '#3d5a61', 'right');
+        drawFlow(meta, innerX, y + 36);
+        noteLines.forEach((ln, i) => text(ln, innerX, y + 36 + meta.endY + 2 + i * 18, 12.5, '500', C.muted));
+        y += cardH + 9;
+      });
+      y += 8;
+    });
+    if (!anyItem) {
+      box(P, y, cw, 56, 12, '#fafcfc', '#abc3c4', 1);
+      text('暂无事项', W / 2, y + 18, 14, '500', C.muted, 'center');
+      y += 56 + 8;
+    }
+    // 时间点标记
+    const mks = (data.markers || []).slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    if (mks.length) {
+      y += 8;
+      text('时间点标记', P, y, 15, '700', '#164f4b');
+      y += 26;
+      mks.forEach(mk => {
+        const noteLines = mk.note ? wrap(mk.note, cw - 190, 12.5, '500') : [];
+        const h = Math.max(34, 28 + noteLines.length * 18);
+        box(P, y, cw, h, 9, '#fffaf0', '#f0d9ad', 1);
+        text('◆', P + 12, y + 6, 14, '700', '#b26a00');
+        text(clip(mk.title, cw - 220, 14, '700'), P + 32, y + 6, 14, '700', C.ink);
+        text(Dates.cn(mk.date), P + cw - 16, y + 8, 12.5, '600', C.amberInk, 'right');
+        noteLines.forEach((ln, i) => text(ln, P + 32, y + 26 + i * 18, 12.5, '500', C.muted));
+        y += h + 8;
+      });
+    }
+    /* ---------- 页脚 ---------- */
+    y += 10;
+    if (draw) { ctx.fillStyle = '#e6eeee'; ctx.fillRect(P, y, cw, 1); }
+    y += 12;
+    text('网吧筹备 · PM 表　·　生成于 ' + Dates.iso(now) + ' ' + Dates.pad(now.getHours()) + ':' + Dates.pad(now.getMinutes()), W / 2, y, 12, '500', C.muted, 'center');
+    y += 30;
+    return y;
+  }
+
+  function exportPNG() {
+    try {
+      const W = 1000;
+      const mctx = document.createElement('canvas').getContext('2d');
+      const totalH = Math.ceil(paint(mctx, W, false));
+      const scale = totalH > 7000 ? 1.5 : 2;
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(W * scale);
+      cv.height = Math.round(totalH * scale);
+      const ctx = cv.getContext('2d');
+      ctx.scale(scale, scale);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, totalH);
+      paint(ctx, W, true);
+      cv.toBlob(blob => {
+        if (!blob) { Toast.show('生成图片失败', true); return; }
+        const d = new Date();
+        const a = document.createElement('a');
+        a.download = 'pm-report-' + Dates.iso(d).replace(/-/g, '') + '-' + Dates.pad(d.getHours()) + Dates.pad(d.getMinutes()) + '.png';
+        a.href = URL.createObjectURL(blob);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        Toast.show('长图已下载');
+      }, 'image/png');
+    } catch (e) {
+      Toast.show('生成长图失败：' + (e.message || e), true);
+    }
+  }
+  return { exportPNG };
+})();
+
+/* ===================== 入口：事件与初始化 ===================== */
+const App = {
+  lastLocalSave: '',
+
+  resetFilters() {
+    ui.cycle = 'all'; ui.phaseId = 'all'; ui.status = 'all'; ui.owner = 'all'; ui.q = '';
+    Render.all();
+  },
+
+  exportJson() {
+    const data = Store.get();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const d = new Date();
+    const a = document.createElement('a');
+    a.download = 'pm-data-' + Dates.iso(d).replace(/-/g, '') + '-' + Dates.pad(d.getHours()) + Dates.pad(d.getMinutes()) + '.json';
+    a.href = URL.createObjectURL(blob);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    Toast.show('已导出');
+  },
+
+  async importJson(file) {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = DataModel.normalize(JSON.parse(text));
+      if (!(await Dialog.confirm('导入将覆盖当前全部阶段与事项（共 ' + data.items.length + ' 项），继续？', { title: '导入数据', okText: '导入' }))) return;
+      data.updatedAt = new Date().toISOString();
+      Store.set(data, 'local');
+      Toast.show('已导入');
+    } catch (e) {
+      Toast.show('导入失败：' + (e.message || 'JSON 格式不正确'), true);
+    }
+  },
+
+  async resetTemplate() {
+    if (!(await Dialog.confirm('恢复初始数据会覆盖当前全部阶段与事项，继续？', { title: '恢复初始数据', okText: '恢复' }))) return;
+    Store.replaceAll(Template.clone());
+    Toast.show('已恢复初始数据');
+  },
+
+  fillGhForm() {
+    const c = Sync.getCfg();
+    el('ghRepo').value = c.repo || '';
+    el('ghBranch').value = c.branch || 'main';
+    el('ghPath').value = c.path || CONST.DATA_URL;
+    el('ghToken').value = c.token || '';
+  },
+
+  saveGhFromForm() {
+    const repoRaw = el('ghRepo').value.trim();
+    const token = el('ghToken').value.trim();
+    if (!repoRaw) { Toast.show('请填写仓库 owner/repo', true); el('ghRepo').focus(); return false; }
+    const parsed = Persistence.parseRepo(repoRaw);
+    if (!parsed) { Toast.show('仓库格式应为 owner/repo', true); el('ghRepo').focus(); return false; }
+    const branch = el('ghBranch').value.trim() || 'main';
+    const path = (el('ghPath').value.trim() || CONST.DATA_URL).replace(/^\/+/, '');
+    Sync.setConfig({ repo: parsed.owner + '/' + parsed.repo, branch: branch, path: path, token: token });
+    this.fillGhForm();
+    Toast.show('已保存设置' + (token ? '' : '（未填 Token）'));
+    return true;
+  },
+
+  async testGh() {
+    if (!this.saveGhFromForm()) return;
+    const cfg = Sync.getCfg();
+    if (!cfg.token) { Toast.show('请先填写 Token', true); return; }
+    const out = el('ghTestOut');
+    out.textContent = '正在连接 GitHub…';
+    try {
+      const repoInfo = await GitHubApi.getRepo(cfg);
+      let fileInfo = '';
+      try {
+        const f = await GitHubApi.getFile(cfg);
+        fileInfo = f ? '；数据文件已存在（' + cfg.path + '）' : '；数据文件尚未创建（首次发布会自动生成 ' + cfg.path + '）';
+      } catch (e2) {
+        fileInfo = '；读取数据文件失败：' + e2.message;
+      }
+      let permWarn = '';
+      if (repoInfo && repoInfo.permissions && repoInfo.permissions.push === false) {
+        permWarn = '；注意：Token 可能没有写入权限，请确认 Contents 为 Read and write';
+      }
+      out.textContent = '连接成功：' + repoInfo.full_name + '（默认分支 ' + repoInfo.default_branch + '，当前配置分支 ' + cfg.branch + '）' + fileInfo + permWarn;
+      Toast.show('连接成功');
+    } catch (e) {
+      out.textContent = '连接失败：' + (e.message || String(e));
+      Toast.show('连接失败：' + (e.message || String(e)), true);
+    }
+  },
+
+  async clearToken() {
+    if (!(await Dialog.confirm('清除本机保存的 Token？', { title: '清除 Token', okText: '清除' }))) return;
+    Sync.clearToken();
+    this.fillGhForm();
+    el('ghTestOut').textContent = '';
+    Toast.show('Token 已清除');
+  },
+
+  setReport(on) {
+    ui.report = !!on;
+    document.body.classList.toggle('report-mode', ui.report);
+    el('btnReport').hidden = ui.report;
+    el('btnReportPng').hidden = !ui.report;
+    el('btnReportExit').hidden = !ui.report;
+    if (ui.report) window.scrollTo(0, 0);
+  },
+
+  currentEditHash() {
+    const d = Store.get();
+    return (d && d.auth && d.auth.editHash) ? d.auth.editHash : DEFAULT_EDIT_HASH;
+  },
+
+  setReadonly(on) {
+    ui.readonly = !!on;
+    document.body.classList.toggle('readonly-mode', ui.readonly);
+    el('btnEdit').hidden = !ui.readonly;
+    el('btnExitEdit').hidden = ui.readonly;
+    try {
+      if (ui.readonly) sessionStorage.removeItem(CONST.KEYS.unlock);
+      else sessionStorage.setItem(CONST.KEYS.unlock, '1');
+    } catch (e) { /* 隐私模式忽略 */ }
+  },
+
+  openPass() {
+    el('passInput').value = '';
+    el('passErr').textContent = '';
+    openModal('passModal');
+    setTimeout(() => el('passInput').focus(), 30);
+  },
+
+  submitPass(ev) {
+    ev.preventDefault();
+    const val = el('passInput').value;
+    if (sha256Hex(val) === this.currentEditHash()) {
+      closeModal('passModal');
+      this.setReadonly(false);
+    } else {
+      el('passErr').textContent = '口令不正确';
+      el('passInput').select();
+    }
+  },
+
+  changePass() {
+    const input = el('newPass');
+    const val = input.value;
+    if (val.length < 4 || val.length > 20) { input.focus(); Toast.show('口令需 4–20 位', true); return; }
+    Store.setEditHash(sha256Hex(val));
+    input.value = '';
+    Toast.show('口令已修改');
+  },
+
+  bind() {
+    // 点击事件委托
+    document.addEventListener('click', async e => {
+      const t = e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!t) return;
+      const act = t.dataset.act;
+      const id = t.dataset.id;
+      switch (act) {
+        case 'noop': break;
+        case 'goto-sync': el('panel-data').scrollIntoView({ behavior: 'smooth' }); break;
+        case 'report-enter': this.setReport(true); break;
+        case 'report-exit': this.setReport(false); break;
+        case 'report-png': Report.exportPNG(); break;
+        case 'edit-enter': this.openPass(); break;
+        case 'edit-exit': this.setReadonly(true); break;
+        case 'pass-close': closeModal('passModal'); break;
+        case 'save-pass': this.changePass(); break;
+        case 'edit': {
+          const it = Store.item(id);
+          if (it) { if (ui.readonly || ui.report) Render.detailItem(id); else Editor.open(it); }
+          break;
+        }
+        case 'detail-item': Render.detailItem(id); break;
+        case 'detail-marker': Render.detailMarker(id); break;
+        case 'd-close': closeModal('detailModal'); break;
+        case 'copy': {
+          const it = Store.item(id);
+          if (!it) break;
+          Store.addItem({ name: it.name + '（副本）', phaseId: it.phaseId, owners: (it.owners || []).slice(), priority: it.priority, start: it.start, days: it.days, note: it.note });
+          Toast.show('已复制');
+          break;
+        }
+        case 'del': {
+          const it = Store.item(id);
+          if (it && await Dialog.confirm('删除「' + it.name + '」？', { title: '删除事项', okText: '删除' })) { Store.removeItem(id); Toast.show('已删除'); }
+          break;
+        }
+        case 'f-cycle': ui.cycle = t.dataset.v; Render.all(); break;
+        case 'f-clear': this.resetFilters(); break;
+        case 'cal-prev': ui.calMonth = Dates.addMonths(ui.calMonth, -1); Render.calendar(); break;
+        case 'cal-next': ui.calMonth = Dates.addMonths(ui.calMonth, 1); Render.calendar(); break;
+        case 'cal-today': ui.calMonth = Dates.today().slice(0, 7); Render.calendar(); break;
+        case 'g-collapse': {
+          const pid = t.dataset.phase;
+          if (ui.ganttCollapsed.has(pid)) ui.ganttCollapsed.delete(pid); else ui.ganttCollapsed.add(pid);
+          Render.gantt();
+          break;
+        }
+        case 'g-today': Render.scrollToToday(); break;
+        case 'mk-edit': {
+          const m = Store.marker(id);
+          if (m) { if (ui.readonly || ui.report) Render.detailMarker(id); else MarkerEditor.open(m); }
+          break;
+        }
+        case 'mk-del': {
+          const m = Store.marker(id);
+          if (m && await Dialog.confirm('删除标记「' + m.title + '」？', { title: '删除标记', okText: '删除' })) { Store.removeMarker(id); Toast.show('已删除'); }
+          break;
+        }
+        case 'mk-close': closeModal('markerModal'); break;
+        case 'mk-del-current': MarkerEditor.delCurrent(); break;
+        case 'owner-manage': Render.ownerModal(); openModal('ownerModal'); break;
+        case 'o-close': closeModal('ownerModal'); break;
+        case 'o-del': {
+          const name = id;
+          if (await Dialog.confirm('删除负责人「' + name + '」？', { title: '删除负责人', okText: '删除' }) && Store.removeOwner(name)) Render.ownerModal();
+          break;
+        }
+        case 'phase-manage': Render.phaseModal(); openModal('phaseModal'); break;
+        case 'p-close': closeModal('phaseModal'); break;
+        case 'p-up': Store.movePhase(id, -1); Render.phaseModal(); break;
+        case 'p-down': Store.movePhase(id, 1); Render.phaseModal(); break;
+        case 'p-del': {
+          const p = Store.phase(id);
+          if (p && await Dialog.confirm('删除阶段「' + p.name + '」？', { title: '删除阶段', okText: '删除' }) && Store.removePhase(id)) Render.phaseModal();
+          break;
+        }
+        case 'm-close': closeModal('itemModal'); break;
+        case 'm-copy': Editor.copyCurrent(); break;
+        case 'm-del': Editor.deleteCurrent(); break;
+        case 'publish': Sync.publish('manual'); break;
+        case 'pull': Sync.pull(); break;
+        case 'export': this.exportJson(); break;
+        case 'import': el('importFile').click(); break;
+        case 'reset': this.resetTemplate(); break;
+        case 'save-gh': this.saveGhFromForm(); break;
+        case 'test-gh': this.testGh(); break;
+        case 'clear-token': this.clearToken(); break;
+      }
+    });
+
+    // 变更事件委托
+    document.addEventListener('change', e => {
+      const t = e.target;
+      if (!t) return;
+      if (t.classList && t.classList.contains('tick')) { if (!ui.readonly && !ui.report) Store.toggleDone(t.dataset.id); return; }
+      if (t.id === 'calHideDone') { ui.calHideDone = t.checked; Render.calendar(); return; }
+      if (t.id === 'fPhase') { ui.phaseId = t.value; Render.all(); return; }
+      if (t.id === 'fStatus') { ui.status = t.value; Render.all(); return; }
+      if (t.id === 'fOwner') { ui.owner = t.value; Render.all(); return; }
+      if (t.id === 'importFile') { this.importJson(t.files && t.files[0]); t.value = ''; return; }
+      if (t.dataset && t.dataset.role === 'ph-name') {
+        if (!Store.renamePhase(t.dataset.id, t.value)) Render.phaseModal();
+        return;
+      }
+      if (t.dataset && t.dataset.role === 'ow-name') {
+        Store.renameOwner(t.dataset.id, t.value);
+        Render.ownerModal(); // 重建行，确保输入框与删除按钮都使用最新名字
+        return;
+      }
+    });
+
+    // 输入事件：搜索、编辑表单
+    document.addEventListener('input', e => {
+      const t = e.target;
+      if (!t) return;
+      if (t.id === 'fQ') { ui.q = t.value; Render.all(); return; }
+      if (t.closest && t.closest('#itemForm')) Editor.onInput(e);
+    });
+
+    // 表单提交
+    el('itemForm').addEventListener('submit', e => Editor.submit(e));
+    el('quickAdd').addEventListener('submit', e => this.quickAdd(e));
+    el('passForm').addEventListener('submit', e => this.submitPass(e));
+    el('markerForm').addEventListener('submit', e => MarkerEditor.submit(e));
+    el('markerAdd').addEventListener('submit', e => {
+      e.preventDefault();
+      const m = Store.addMarker({ title: el('mkTitle').value, date: el('mkDate').value, note: el('mkNote').value });
+      if (!m) return;
+      el('mkTitle').value = '';
+      el('mkNote').value = '';
+      Toast.show('已添加');
+    });
+    el('ownerAdd').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = el('ownerNewName');
+      const name = input.value.trim();
+      if (!name) { input.focus(); Toast.show('请填写负责人姓名', true); return; }
+      const added = Store.addOwner(name);
+      if (added) {
+        input.value = '';
+        Render.ownerModal();
+        Toast.show('已添加负责人');
+      }
+    });
+    el('phaseAdd').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = el('phaseNewName');
+      const name = input.value.trim();
+      if (!name) { input.focus(); Toast.show('请填写阶段名称', true); return; }
+      const p = Store.addPhase(name);
+      if (p) {
+        input.value = '';
+        Render.phaseModal();
+        Toast.show('已添加阶段「' + p.name + '」');
+      }
+    });
+
+    // 弹窗：点遮罩关闭、Esc 关闭
+    ['passModal', 'detailModal', 'itemModal', 'markerModal', 'ownerModal', 'phaseModal'].forEach(mid => {
+      el(mid).addEventListener('mousedown', e => { if (e.target === el(mid)) closeModal(mid); });
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (!el('confirmModal').hidden) { Dialog.cancel(); return; }
+      ['passModal', 'detailModal', 'markerModal', 'ownerModal', 'itemModal', 'phaseModal'].forEach(mid => {
+        if (!el(mid).hidden) closeModal(mid);
+      });
+    });
+  },
+
+  quickAdd(ev) {
+    ev.preventDefault();
+    const nameEl = el('qaName');
+    const name = nameEl.value.trim();
+    if (!name) { nameEl.focus(); Toast.show('请填写事项名称', true); return; }
+    const it = Store.addItem({
+      name: name,
+      phaseId: el('qaPhase').value,
+      start: Dates.normalize(el('qaStart').value),
+      days: Math.max(1, Math.min(3650, Math.round(+el('qaDays').value || 1)))
+    });
+    nameEl.value = '';
+    el('qaStart').value = '';
+    el('qaDays').value = 1;
+    nameEl.focus();
+    Toast.show('已添加');
+  },
+
+  async start() {
+    // 数据订阅：本地变更 → 存草稿 + 触发同步；远端采用 → 存草稿；随后重绘
+    Store.subscribe((data, source) => {
+      if (source === 'local' || source === 'remote') {
+        Persistence.saveDraft(data);
+        this.lastLocalSave = new Date().toISOString();
+      }
+      if (source === 'local') Sync.onLocalEdit();
+      Render.all();
+    });
+    Sync.onChange(() => { Render.pill(); Render.dataPanel(); });
+
+    if (location.protocol === 'file:') el('backOverview').hidden = false;
+
+    // 默认只读；同一标签页解锁后刷新保持编辑态，关闭标签页即恢复只读
+    let unlocked = false;
+    try { unlocked = sessionStorage.getItem(CONST.KEYS.unlock) === '1'; } catch (e) {}
+    this.setReadonly(!unlocked);
+
+    Dialog.init();
+    this.bind();
+    this.fillGhForm();
+
+    const draft = Persistence.loadDraft();
+    if (draft && draft.savedAt) this.lastLocalSave = draft.savedAt;
+    const initial = draft ? draft.data : Template.clone();
+    if (draft && draft.stripped) {
+      // 已在本机草稿中清掉旧版预置事项，立即写回
+      Persistence.saveDraft(initial);
+      this.lastLocalSave = new Date().toISOString();
+    }
+    Store.data = initial;
+    Render.all();
+
+    await Sync.boot(initial, draft);
+    Render.all();
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => { App.start(); });
+</script>
+</html>
