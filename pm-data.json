@@ -1,43 +1,8 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:22:59.015Z",
+  "updatedAt": "2026-12-28T15:43:42.227Z",
   "phases": [
-    {
-      "id": "p-market",
-      "name": "市调与定位",
-      "color": 0
-    },
-    {
-      "id": "p-price",
-      "name": "核价定标（本轮）",
-      "color": 1
-    },
-    {
-      "id": "p-license",
-      "name": "证照与租赁（同步）",
-      "color": 2
-    },
-    {
-      "id": "p-survey",
-      "name": "现场实测与设计复核",
-      "color": 3
-    },
-    {
-      "id": "p-build",
-      "name": "施工与安装",
-      "color": 4
-    },
-    {
-      "id": "p-commission",
-      "name": "进场联调与验收",
-      "color": 5
-    },
-    {
-      "id": "p-prepare",
-      "name": "开业筹备（开业前 30 天）",
-      "color": 6
-    },
     {
       "id": "p-soft",
       "name": "试营业（D1–D7，日期待排）",
