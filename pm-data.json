@@ -1,11 +1,11 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:43:44.262Z",
+  "updatedAt": "2026-12-28T15:43:54.059Z",
   "phases": [
     {
       "id": "p-review",
-      "name": "开业后复盘（90 天）",
+      "name": "设备采购",
       "color": 8
     }
   ],
