@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:44:51.266Z",
+  "updatedAt": "2026-12-28T15:46:00.360Z",
   "phases": [
     {
       "id": "p-review",
@@ -20,12 +20,12 @@
       "phaseId": "p-review",
       "name": "新风空调对接方案",
       "owners": [],
-      "priority": "中",
+      "priority": "高",
       "start": "2026-12-28",
       "days": 3,
       "progress": 0,
-      "status": "未开始",
-      "note": ""
+      "status": "进行中",
+      "note": "分批次对接两家方案、对比报价和方向处理。"
     }
   ],
   "auth": {
