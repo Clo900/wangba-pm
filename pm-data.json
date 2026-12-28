@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:53:44.299Z",
+  "updatedAt": "2026-12-28T15:54:25.733Z",
   "phases": [
     {
       "id": "p-review",
@@ -82,6 +82,18 @@
       "progress": 0,
       "status": "进行中",
       "note": "确认最终合作方，此处报价几乎没有对比价值，是最小的开销。"
+    },
+    {
+      "id": "imy7gjp6t728h",
+      "phaseId": "p-review",
+      "name": "电竞椅考察",
+      "owners": [],
+      "priority": "中",
+      "start": "2026-12-30",
+      "days": 15,
+      "progress": 0,
+      "status": "未开始",
+      "note": ""
     }
   ],
   "auth": {
