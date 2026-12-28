@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:52:12.736Z",
+  "updatedAt": "2026-12-28T15:52:45.756Z",
   "phases": [
     {
       "id": "p-review",
@@ -68,6 +68,18 @@
       "progress": 0,
       "status": "未开始",
       "note": "确定所有报价，包括线材、人工，约装修公司三方开会。"
+    },
+    {
+      "id": "imy7ghk1o6ws0",
+      "phaseId": "p-review",
+      "name": "桌子确定合同方案",
+      "owners": [],
+      "priority": "中",
+      "start": "2026-12-28",
+      "days": 20,
+      "progress": 0,
+      "status": "未开始",
+      "note": ""
     }
   ],
   "auth": {
