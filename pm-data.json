@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:50:15.169Z",
+  "updatedAt": "2026-12-28T15:50:42.583Z",
   "phases": [
     {
       "id": "p-review",
@@ -50,7 +50,9 @@
       "id": "imy7gcty53vh7",
       "phaseId": "p-review",
       "name": "网维对接",
-      "owners": [],
+      "owners": [
+        "徐亦弛"
+      ],
       "priority": "中",
       "start": "2026-12-30",
       "days": 10,
