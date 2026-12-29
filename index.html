@@ -49,7 +49,7 @@ input,select,textarea{font:inherit;border-radius:7px;padding:6px 10px;border:1px
 textarea{resize:vertical;color:#16323c}
 input[readonly]{background:#f2f6f6;color:#4e6a71}
 input[type=checkbox]{width:auto;accent-color:#057364}
-input[type=range]{padding:0;accent-color:#057364}
+  input[type=range]{padding:0;margin-left:0;margin-right:0;accent-color:#057364}
 
 /* ===== 顶部与状态 ===== */
 .hright{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -69,7 +69,7 @@ input[type=range]{padding:0;accent-color:#057364}
 .tag.b{background:#e6effa;color:#245a96}
 .tag.gray{background:#eef2f2;color:#5b7078}
 .pbar{height:8px;background:#e3eded;border-radius:99px;overflow:hidden;width:64px;display:inline-block;vertical-align:middle;margin-right:6px}
-.pbar i{display:block;height:100%;background:#057364;border-radius:99px}
+.pbar i{display:block;height:100%;background:var(--pc,#057364);border-radius:99px}
 .bad{color:#b23a2e;font-weight:700}
 .zw{font-variant-numeric:tabular-nums}
 
@@ -212,6 +212,10 @@ input[type=range]{padding:0;accent-color:#057364}
 .card-box{border:1px solid #dbe4e4;border-radius:12px;padding:14px 16px;background:#fbfdfd}
 .card-box h3{margin:0 0 10px;font-size:16px}
 .sync-lines{display:flex;flex-direction:column;gap:4px;font-size:14px;margin-bottom:10px}
+.sync-line{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;align-items:baseline;line-height:1.65}
+.sync-k{color:#4e6a71;text-align:justify;text-align-last:justify;white-space:nowrap}
+.sync-v{min-width:0;color:#16323c;word-break:break-word}
+.sync-v code{font-family:inherit;background:#eef7f5;color:#0a6059;border-radius:5px;padding:1px 6px;font-size:13px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
 .form-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#3d5a61;font-weight:600}
 .form-grid .full{grid-column:1/-1}
@@ -219,9 +223,9 @@ input[type=range]{padding:0;accent-color:#057364}
 .help{font-size:13px;color:#4e6a71;margin:8px 0 0}
 .help:empty{display:none}
 .ph-row{display:flex;align-items:center;gap:8px;margin:8px 0}
-.ph-row input{flex:1 1 auto}
-.ph-row .pn{white-space:nowrap;font-size:12px}
-.ph-row button{font-size:12px;padding:3px 8px}
+.ph-row input{flex:1 1 0;width:auto;min-width:0}
+.ph-row .pn{white-space:nowrap;font-size:12px;flex:0 0 auto;text-align:right;min-width:2.8em}
+.ph-row button{font-size:12px;padding:3px 8px;flex:0 0 auto;white-space:nowrap}
 
 /* ===== 弹窗与提示 ===== */
 .modal-mask{position:fixed;inset:0;background:rgba(16,47,59,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px 12px;overflow:auto}
@@ -245,6 +249,23 @@ button.danger-solid:hover{background:#96291f;border-color:#96291f}
 .d-row{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.65}
 .d-k{flex:0 0 56px;color:#4e6a71;text-align:right}
 .d-v{flex:1 1 auto;min-width:0;color:#16323c;word-break:break-word;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+
+/* ===== 事项颜色选择 ===== */
+.color-field{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;font-size:14px;color:#3d5a61;font-weight:600}
+.color-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.color-swatches{display:flex;flex-wrap:wrap;gap:7px}
+.color-swatch{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--pc);box-shadow:0 0 0 1px #b9cccd;flex:0 0 auto}
+.color-swatch:hover{border-color:#fff;background:var(--pc);box-shadow:0 0 0 2px #49646b}
+.color-swatch.on,.color-swatch.on:hover{border-color:#fff;background:var(--pc);box-shadow:0 0 0 2px #102f3b}
+.color-swatch:focus-visible{outline:2px solid #102f3b;outline-offset:2px}
+.color-custom{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.modal .form-grid #itemColorNative{width:38px;height:34px;padding:2px;border-radius:7px;border:1px solid #abc3c4;background:#fff;cursor:pointer;flex:0 0 auto}
+.modal .form-grid #itemColorHex{width:86px;flex:0 0 auto;padding:5px 8px;font-size:13px;letter-spacing:.4px;text-transform:lowercase}
+.modal .form-grid #itemColorHex.bad{border-color:#b23a2e;box-shadow:0 0 0 1px #b23a2e}
+.color-custom button{padding:4px 10px;font-size:12px;flex:0 0 auto}
+.color-custom button.on{background:#102f3b;border-color:#102f3b;color:#fff}
+.color-preview{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#4e6a71;white-space:nowrap}
+.color-preview .dot{box-shadow:0 0 0 1px rgba(16,47,59,.12)}
 
 /* ===== 只读模式 / 汇报模式 ===== */
 body.readonly-mode .no-print,
@@ -374,7 +395,7 @@ body.report-mode .cal-bar:hover{filter:none}
     </form>
     <div class="toolbar no-print">
       <div class="filt-row" id="cycleChips">
-        <button type="button" data-act="f-cycle" data-v="all">全部</button>
+        <button type="button" data-act="f-cycle" data-v="all">全　部</button>
         <button type="button" data-act="f-cycle" data-v="week">本周/已开始</button>
         <button type="button" data-act="f-cycle" data-v="d30">30天内</button>
         <button type="button" data-act="f-cycle" data-v="d90">30–90天</button>
@@ -423,28 +444,16 @@ body.report-mode .cal-bar:hover{filter:none}
         </div>
       </div>
       <div class="card-box">
-        <h3>GitHub 设置</h3>
-        <div class="form-grid">
-          <label>仓库（owner/repo）<input type="text" id="ghRepo" placeholder="owner/repo" autocomplete="off"></label>
-          <label>分支<input type="text" id="ghBranch" placeholder="main" autocomplete="off"></label>
-          <label>数据文件路径<input type="text" id="ghPath" placeholder="pm-data.json" autocomplete="off"></label>
-          <label>Token<input type="password" id="ghToken" placeholder="github_pat_… / ghp_…" autocomplete="off"></label>
+        <h3>内置 GitHub 同步</h3>
+        <div class="sync-lines" id="builtinInfo">
+          <div class="sync-line"><span class="sync-k">数据仓库</span><span class="sync-v"><code>Clo900/wangba-pm</code></span></div>
+          <div class="sync-line"><span class="sync-k">分支与文件</span><span class="sync-v"><code>main</code> · <code>pm-data.json</code></span></div>
+          <div class="sync-line"><span class="sync-k">访问凭证</span><span class="sync-v">已加密内置；解锁编辑后仅在当前页面内存中用于发布，不写入浏览器存储，退出编辑或刷新即失效。</span></div>
         </div>
         <div class="btnrows no-print">
-          <button type="button" class="primary" data-act="save-gh">保存设置</button>
-          <button type="button" data-act="test-gh">测试连接</button>
-          <button type="button" class="danger" data-act="clear-token">清除 Token</button>
+          <button type="button" data-act="test-gh">测试内置连接</button>
         </div>
         <p class="help" id="ghTestOut"></p>
-      </div>
-      <div class="card-box">
-        <h3>编辑口令</h3>
-        <div class="form-grid">
-          <label class="full">新口令（4–20 位）<input type="password" id="newPass" maxlength="20" autocomplete="off"></label>
-        </div>
-        <div class="btnrows">
-          <button type="button" class="primary" data-act="save-pass">修改口令</button>
-        </div>
       </div>
     </div>
   </section>
@@ -461,10 +470,22 @@ body.report-mode .cal-bar:hover{filter:none}
     </div>
     <form id="itemForm" class="form-grid" autocomplete="off">
       <label class="full">事项名称<input type="text" name="name" maxlength="80"></label>
+      <div class="color-field">
+        <span>事项颜色</span>
+        <div class="color-row">
+          <div class="color-swatches" id="colorSwatches" role="group" aria-label="默认颜色档位"></div>
+          <div class="color-custom">
+            <input type="color" id="itemColorNative" value="#c23f36" aria-label="自定义事项颜色">
+            <input type="text" id="itemColorHex" value="#c23f36" maxlength="7" placeholder="#RRGGBB" spellcheck="false" aria-label="颜色十六进制">
+            <button type="button" data-act="color-auto">自动</button>
+          </div>
+          <span class="color-preview" id="itemColorPreview"><i class="dot"></i><span>朱砂红</span></span>
+        </div>
+      </div>
       <label>阶段<select name="phaseId"></select></label>
-      <label>优先级<select name="priority"><option>高</option><option>中</option><option>低</option></select></label>
+      <label>优先级<select name="priority"><option value="高">高</option><option value="中">中</option><option value="低">低</option></select></label>
       <label class="full">负责人（可多选）<div class="owner-picks" id="ownerPicks"></div></label>
-      <label>状态<select name="status"><option>未开始</option><option>进行中</option><option>已完成</option><option>挂起</option></select></label>
+      <label>状态<select name="status"><option value="未开始">未开始</option><option value="进行中">进行中</option><option value="已完成">已完成</option><option value="挂起">挂　起</option></select></label>
       <label>起始日期<input type="date" name="start"></label>
       <label>持续时间（天）<input type="number" name="days" min="1" max="3650" step="1"></label>
       <label>结束日期<input type="text" name="end" readonly tabindex="-1"></label>
@@ -554,11 +575,12 @@ body.report-mode .cal-bar:hover{filter:none}
       <button type="button" class="icon" data-act="pass-close" aria-label="关闭">✕</button>
     </div>
     <form id="passForm" autocomplete="off">
-      <label class="pass-label">编辑口令<input type="password" id="passInput" maxlength="32" autocomplete="off"></label>
+      <label class="pass-label">编辑密钥<input type="password" id="passInput" maxlength="32" autocomplete="off"></label>
+      <p class="help" style="text-align:center;margin:8px 0 0">输入编辑密钥即可进入编辑；仓库与访问凭证已内置，无需在本机填写。</p>
       <p class="pass-err" id="passErr"></p>
       <div class="modal-foot">
         <button type="button" data-act="pass-close">取消</button>
-        <button type="submit" class="primary">确定</button>
+        <button type="submit" class="primary" id="passSubmit">确定</button>
       </div>
     </form>
   </div>
@@ -611,6 +633,140 @@ const CONST = {
   NAME_W: 250
 };
 
+/* ===================== 事项颜色 ===================== */
+const Colors = (() => {
+  // 12 个高对比默认色档：主色用于边框/进度/日历条，浅底用于卡片/甘特条
+  const PRESETS = [
+    { pc: '#c23f36', pcs: '#f6e4e3', name: '朱砂红' },
+    { pc: '#c9680f', pcs: '#f7eadd', name: '橘橙' },
+    { pc: '#8f6200', pcs: '#efe9db', name: '琥珀' },
+    { pc: '#78870c', pcs: '#eceedd', name: '橄榄' },
+    { pc: '#1f8a37', pcs: '#e0efe3', name: '草绿' },
+    { pc: '#0b8360', pcs: '#ddeee9', name: '翡翠' },
+    { pc: '#087e8c', pcs: '#dcedef', name: '湖青' },
+    { pc: '#1e73b8', pcs: '#dfebf5', name: '天蓝' },
+    { pc: '#3a4fc0', pcs: '#e3e6f6', name: '靛蓝' },
+    { pc: '#8b4fdd', pcs: '#efe6fa', name: '紫罗兰' },
+    { pc: '#b233aa', pcs: '#f4e2f3', name: '洋红' },
+    { pc: '#c93d6c', pcs: '#f7e4ea', name: '玫瑰' }
+  ];
+  const HEX = /^#[0-9a-f]{6}$/i;
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  function normalize(v) {
+    let s = String(v == null ? '' : v).trim();
+    if (/^#[0-9a-f]{3}$/i.test(s)) s = '#' + s.slice(1).split('').map(ch => ch + ch).join('');
+    return HEX.test(s) ? s.toLowerCase() : '';
+  }
+  function hexToRgb(h) {
+    const s = normalize(h);
+    if (!s) return null;
+    return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+  }
+  function toHex(rgb) {
+    return '#' + rgb.map(x => clamp(Math.round(x), 0, 255).toString(16).padStart(2, '0')).join('');
+  }
+  function mix(a, b, ratio) {
+    const A = hexToRgb(a), B = hexToRgb(b);
+    if (!A || !B) return normalize(a) || PRESETS[0].pc;
+    const t = clamp(ratio, 0, 1);
+    return toHex(A.map((v, i) => v + (B[i] - v) * t));
+  }
+  // 任意合法颜色自动生成协调的浅底；预设色档使用固定的浅底
+  function pair(pc) {
+    const c = normalize(pc) || PRESETS[0].pc;
+    const preset = PRESETS.find(p => p.pc === c);
+    return preset ? { pc: preset.pc, pcs: preset.pcs } : { pc: c, pcs: mix(c, '#ffffff', 0.86) };
+  }
+  function vars(pc) {
+    const p = pair(pc);
+    return '--pc:' + p.pc + ';--pcs:' + p.pcs + ';';
+  }
+  function hslToHex(h, s, l) {
+    h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    const m = l - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+    return toHex([(r + m) * 255, (g + m) * 255, (b + m) * 255]);
+  }
+  // 新增/旧数据默认色：优先按 12 个预设档位依次取未使用色，超过 12 项再生成新色相
+  function nextDefault(used) {
+    const set = new Set();
+    (used || []).forEach(x => {
+      const c = normalize(x && typeof x === 'object' ? (x.color || x.pc) : x);
+      if (c) set.add(c);
+    });
+    for (const p of PRESETS) if (!set.has(p.pc)) return p.pc;
+    for (let i = 0; i < 720; i++) {
+      const c = hslToHex(i * 137.508 + 20, 56, 38);
+      if (!set.has(c)) return c;
+    }
+    return PRESETS[0].pc;
+  }
+  function displayName(pc) {
+    const c = normalize(pc);
+    const p = PRESETS.find(x => x.pc === c);
+    return p ? p.name : '自定义';
+  }
+  // 没有显式 color 的旧数据按 id 稳定派生颜色：不写回数据，删改其他事项也不会换色
+  function autoSlot(id) {
+    const s = String(id == null ? '' : id);
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b);
+    h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);
+    h ^= h >>> 16;
+    return (h >>> 0) % PRESETS.length;
+  }
+  function autoColor(id) { return PRESETS[autoSlot(id)].pc; }
+  // 集合级解析：显式色保持不变；旧数据缺省色按 id 的首选槽位环形探测，保证所有自动色彼此不同
+  function resolve(items) {
+    const list = Array.isArray(items) ? items : [];
+    const used = new Set();
+    const out = {};
+    list.forEach(it => {
+      const c = normalize(it && it.color);
+      if (c) used.add(c);
+    });
+    list.forEach(it => {
+      const id = it && it.id != null ? String(it.id) : '';
+      const explicit = normalize(it && it.color);
+      if (explicit) { out[id] = explicit; return; }
+      let slot = autoSlot(id), picked = '';
+      for (let k = 0; k < PRESETS.length; k++) {
+        const c = PRESETS[(slot + k) % PRESETS.length].pc;
+        if (!used.has(c)) { picked = c; break; }
+      }
+      if (!picked) {
+        for (let i = 0; i < 720 && !picked; i++) {
+          const c = hslToHex((autoSlot(id) * 37 + i * 137.508) % 360, 56, 38);
+          if (!used.has(c)) picked = c;
+        }
+        if (!picked) picked = PRESETS[slot].pc; // 极端兜底：720 个生成色都被占用
+      }
+      used.add(picked);
+      out[id] = picked;
+    });
+    return out;
+  }
+  // 传入完整 items 时按集合级解析（旧数据互相错色）；未传时退回单项 id 派生
+  function effective(it, items) {
+    const explicit = normalize(it && it.color);
+    if (explicit) return explicit;
+    if (Array.isArray(items)) {
+      const map = resolve(items);
+      return map[it && it.id] || autoColor(it && it.id);
+    }
+    return autoColor(it && it.id);
+  }
+  return { PRESETS, normalize, pair, vars, nextDefault, mix, displayName, autoSlot, autoColor, resolve, effective };
+})();
+
+function statusLabel(s) { return s === '挂起' ? '挂　起' : String(s == null ? '' : s); }
+
 /* ===================== 工具 ===================== */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const el = id => document.getElementById(id);
@@ -621,47 +777,6 @@ function fmtTime(iso) {
 }
 // 时间戳统一按数值比较（避免不同时区写法如 +08:00 与 Z 的字符串比较出错）
 function isoTime(s) { const t = Date.parse(s); return isNaN(t) ? 0 : t; }
-
-// 默认编辑口令的 SHA-256，仅用于界面解锁；线上写入仍由 GitHub Token 把关
-const DEFAULT_EDIT_HASH = '174b1caf14a20b1da4e6fa413b4724aa2a9b230789a776ea3ace50ced0c088f4';
-// 纯 JS SHA-256（同步），保证 http / https / file 下结果一致，不依赖 crypto.subtle
-function sha256Hex(str) {
-  const bytes = new TextEncoder().encode(String(str));
-  const K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
-  const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
-  const l = bytes.length;
-  const bitLen = l * 8;
-  const padLen = ((l + 9 + 63) >> 6) << 6;
-  const buf = new Uint8Array(padLen);
-  buf.set(bytes);
-  buf[l] = 0x80;
-  const hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
-  buf[padLen - 8] = (hi >>> 24) & 255; buf[padLen - 7] = (hi >>> 16) & 255; buf[padLen - 6] = (hi >>> 8) & 255; buf[padLen - 5] = hi & 255;
-  buf[padLen - 4] = (lo >>> 24) & 255; buf[padLen - 3] = (lo >>> 16) & 255; buf[padLen - 2] = (lo >>> 8) & 255; buf[padLen - 1] = lo & 255;
-  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
-  const w = new Array(64);
-  for (let off = 0; off < padLen; off += 64) {
-    for (let i = 0; i < 16; i++) w[i] = (buf[off + i * 4] << 24) | (buf[off + i * 4 + 1] << 16) | (buf[off + i * 4 + 2] << 8) | buf[off + i * 4 + 3];
-    for (let i = 16; i < 64; i++) {
-      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
-      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
-      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
-    }
-    let [a, b, c, d, e, f, g, h] = H;
-    for (let i = 0; i < 64; i++) {
-      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
-      const ch = (e & f) ^ (~e & g);
-      const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
-      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
-      const maj = (a & b) ^ (a & c) ^ (b & c);
-      const t2 = (S0 + maj) | 0;
-      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
-    }
-    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
-    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
-  }
-  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
-}
 
 /* ===================== 日期纯函数 ===================== */
 const Dates = {
@@ -825,6 +940,9 @@ const DataModel = (() => {
         status: CONST.STATUSES.includes(it.status) ? it.status : '未开始',
         note: String(it.note || '').slice(0, 300)
       };
+      // 旧数据没有 color 时保持原样（不写回），渲染时按 id 派生；显式颜色保留
+      const color = Colors.normalize(it.color);
+      if (color) item.color = color;
       seenI.add(item.id);
       return item;
     });
@@ -843,8 +961,6 @@ const DataModel = (() => {
         seenM.add(mk.id);
         return mk;
       });
-    const rawAuth = (raw.auth && typeof raw.auth === 'object') ? raw.auth : {};
-    const editHash = /^[0-9a-f]{64}$/i.test(String(rawAuth.editHash || '')) ? String(rawAuth.editHash).toLowerCase() : '';
     return {
       version: 1,
       title: String(raw.title || '网吧筹备 PM 表'),
@@ -852,8 +968,7 @@ const DataModel = (() => {
       phases,
       owners,
       markers,
-      items,
-      auth: { editHash: editHash }
+      items
     };
   }
   function blankItem(phaseId) {
@@ -879,7 +994,7 @@ const Template = (() => {
   function get() {
     if (cache) return cache;
     const phases = PHASES.map(([id, name], i) => ({ id, name, color: i }));
-    cache = { version: 1, title: '网吧筹备 PM 表', updatedAt: '2026-12-28T00:00:00+08:00', phases, owners: CONST.OWNERS.slice(), markers: [], items: [], auth: { editHash: '' } };
+    cache = { version: 1, title: '网吧筹备 PM 表', updatedAt: '2026-12-28T00:00:00+08:00', phases, owners: CONST.OWNERS.slice(), markers: [], items: [] };
     return cache;
   }
   return { get, clone() { return DataModel.normalize(JSON.parse(JSON.stringify(get()))); } };
@@ -900,20 +1015,10 @@ const Persistence = {
       return { savedAt: raw.savedAt || '', data: DataModel.normalize(raw.data), stripped };
     } catch (e) { return null; }
   },
-  loadConfig() {
-    try {
-      const c = JSON.parse(localStorage.getItem(CONST.KEYS.gh) || 'null') || {};
-      return {
-        repo: String(c.repo || ''),
-        branch: String(c.branch || 'main') || 'main',
-        path: String(c.path || CONST.DATA_URL) || CONST.DATA_URL,
-        token: String(c.token || '')
-      };
-    } catch (e) { return { repo: '', branch: 'main', path: CONST.DATA_URL, token: '' }; }
-  },
-  saveConfig(c) {
-    try { localStorage.setItem(CONST.KEYS.gh, JSON.stringify(c)); return true; }
-    catch (e) { return false; }
+  // 清除旧版本保存在浏览器里的仓库/明文 Token 与解锁标记；内置凭证不再落盘
+  clearLegacy() {
+    try { localStorage.removeItem(CONST.KEYS.gh); } catch (e) {}
+    try { sessionStorage.removeItem(CONST.KEYS.unlock); } catch (e) {}
   },
   parseRepo(input) {
     const s = String(input || '').trim()
@@ -925,31 +1030,41 @@ const Persistence = {
   }
 };
 
+/* ===================== 内置同步目标 ===================== */
+const SYNC_TARGET = Object.freeze({ owner: 'Clo900', repo: 'wangba-pm', branch: 'main', path: 'pm-data.json' });
+
 /* ===================== GitHub Contents API ===================== */
 const GitHubApi = (() => {
   const BASE = 'https://api.github.com';
   function describe(status, msg) {
-    if (status === 401) return 'Token 无效或已过期（401）';
-    if (status === 403) return '没有权限或被限流（403）' + (msg ? '：' + msg : '');
-    if (status === 404) return '仓库或路径不存在（404）：请检查 owner/repo、分支与文件路径';
-    if (status === 409) return '写入冲突或仓库为空（409）' + (msg ? '：' + msg : '') + '（若仓库为空，请先在 GitHub 网页初始化 README）';
-    if (status === 422) return '提交被拒绝（422）' + (msg ? '：' + msg : '：若仓库为空，请先在 GitHub 网页初始化 README 再发布');
+    if (status === 401) return '内置凭证无效或已过期（401）';
+    if (403 === status) return '没有权限或被限流（403）' + (msg ? '：' + msg : '');
+    if (status === 404) return '仓库或数据文件不存在（404）：请确认内置仓库与 pm-data.json 路径';
+    if (status === 409) return '写入冲突或仓库为空（409）' + (msg ? '：' + msg : '');
+    if (status === 422) return '提交被拒绝（422）' + (msg ? '：' + msg : '');
+    if (status === 429) return '请求过于频繁（429），请稍后再试';
     return 'GitHub 返回 ' + status + (msg ? '：' + msg : '');
   }
   async function req(cfg, method, path, body) {
-    const res = await fetch(BASE + path, {
-      method,
-      cache: 'no-store',
-      headers: Object.assign(
-        { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + cfg.token, 'X-GitHub-Api-Version': '2022-11-28' },
-        body ? { 'Content-Type': 'application/json' } : {}
-      ),
-      body: body ? JSON.stringify(body) : undefined
-    });
-    if (res.status === 404) return { status: 404, data: null };
+    let res;
+    try {
+      res = await fetch(BASE + path, {
+        method,
+        cache: 'no-store',
+        headers: Object.assign(
+          { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + cfg.token, 'X-GitHub-Api-Version': '2022-11-28' },
+          body ? { 'Content-Type': 'application/json' } : {}
+        ),
+        body: body ? JSON.stringify(body) : undefined
+      });
+    } catch (e) {
+      throw new Error('无法连接 GitHub，请检查网络（' + (e && e.message ? e.message : e) + '）');
+    }
     const text = await res.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+    // 只有 GET 的 404 表示“文件不存在”；PUT 的 404 必须报错，不能当成功
+    if (res.status === 404 && method === 'GET') return { status: 404, data: null };
     if (!res.ok) {
       const err = new Error(describe(res.status, data && data.message));
       err.status = res.status;
@@ -958,10 +1073,9 @@ const GitHubApi = (() => {
     return { status: res.status, data };
   }
   function target(cfg) {
-    if (!cfg.token) throw new Error('未填写 GitHub Token');
-    const r = Persistence.parseRepo(cfg.repo);
-    if (!r) throw new Error('仓库格式应为 owner/repo');
-    return r;
+    if (!cfg || !cfg.token) throw new Error('请先点击“编辑”并输入编辑密钥解锁内置同步');
+    if (cfg.repo !== SYNC_TARGET.owner + '/' + SYNC_TARGET.repo) throw new Error('内置同步目标异常');
+    return { owner: SYNC_TARGET.owner, repo: SYNC_TARGET.repo };
   }
   function toB64(str) {
     const bytes = new TextEncoder().encode(str);
@@ -970,12 +1084,20 @@ const GitHubApi = (() => {
     for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
     return btoa(bin);
   }
+  function fromB64(b64) {
+    const raw = atob(String(b64 || '').replace(/\s+/g, ''));
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
   function encodePath(p) {
-    return String(p || CONST.DATA_URL).replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
+    return String(p || SYNC_TARGET.path).replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
   }
   async function getRepo(cfg) {
     const { owner, repo } = target(cfg);
-    return (await req(cfg, 'GET', '/repos/' + owner + '/' + repo)).data;
+    const r = await req(cfg, 'GET', '/repos/' + owner + '/' + repo);
+    if (r.status === 404 || !r.data) throw new Error('仓库不存在或当前凭证无权访问（404）');
+    return r.data;
   }
   async function getFile(cfg) {
     const { owner, repo } = target(cfg);
@@ -983,27 +1105,83 @@ const GitHubApi = (() => {
     const r = await req(cfg, 'GET', '/repos/' + owner + '/' + repo + '/contents/' + encodePath(cfg.path) + '?ref=' + ref);
     return r.status === 404 ? null : r.data;
   }
-  async function publish(cfg, jsonText, message) {
+  async function getRemote(cfg) {
+    const file = await getFile(cfg);
+    if (!file) return { file: null, data: null, text: '' };
+    if (typeof file.content !== 'string') throw new Error('线上数据文件过大或格式异常，无法读取内容');
+    const text = new TextDecoder().decode(fromB64(file.content));
+    let raw;
+    try { raw = JSON.parse(text); } catch (e) { throw new Error('线上数据文件不是有效 JSON'); }
+    return { file: file, data: DataModel.normalize(raw), text: text };
+  }
+  async function publish(cfg, jsonText, message, sha) {
     const { owner, repo } = target(cfg);
     const path = '/repos/' + owner + '/' + repo + '/contents/' + encodePath(cfg.path);
-    const attempt = async () => {
-      const exists = await getFile(cfg);
-      const body = { message, content: toB64(jsonText), branch: cfg.branch || 'main' };
-      if (exists && exists.sha) body.sha = exists.sha;
+    const body = { message: message, content: toB64(jsonText), branch: cfg.branch || 'main' };
+    if (sha) body.sha = sha;
+    try {
       return (await req(cfg, 'PUT', path, body)).data;
-    };
-    try { return await attempt(); }
-    catch (e) { if (e.status === 409) return await attempt(); throw e; }
+    } catch (e) {
+      // 不做 409 盲重试：并发修改必须交给上层做冲突确认
+      if (e.status === 409 || e.status === 422) throw new Error('发布冲突（' + e.status + '）：线上文件可能刚被其他设备更新，请重新拉取后再发布');
+      throw e;
+    }
   }
-  return { getRepo, getFile, publish };
+  return { getRepo, getFile, getRemote, publish };
 })();
 
-/* ===================== 云端同步状态机 ===================== */
+/* ===================== 内置凭证保险库 ===================== */
+const Vault = (() => {
+  const AAD = 'wangba-pm/pat/v1|' + SYNC_TARGET.owner + '/' + SYNC_TARGET.repo + '|' + SYNC_TARGET.branch + '|' + SYNC_TARGET.path;
+  // 仅保存 PBKDF2 + AES-256-GCM 后的密文；明文 Token 不入库、不写 localStorage/sessionStorage
+  const RECORD = Object.freeze({
+    iterations: 600000,
+    salt: '8UzFtW1XcICQEUI45ppMsw==',
+    iv: '6Ye+z4k2BQJ2LEM1',
+    ct: 'qWHA8DFb+W/kAaoMF0DWpSyfc7mPiMTbkF/ITK7dcELv6CqQbNAo9Km82H8PyklhFy6vuXPA9fR0j/mJvtJjjFVD/1Rei64Ahj7+pFtgZDcIiw44d6t4Nfxd5IubPWaBAFRPf99pGiq8Grk43w=='
+  });
+  function bytes(b64) {
+    const raw = atob(b64);
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function available() {
+    return !!(typeof crypto !== 'undefined' && crypto.subtle && crypto.subtle.importKey && crypto.subtle.deriveBits && crypto.subtle.decrypt);
+  }
+  async function open(pass) {
+    if (!available()) {
+      const e = new Error('当前访问方式无法解密内置凭证，请使用 HTTPS 或 localhost 打开');
+      e.code = 'NO_CRYPTO';
+      throw e;
+    }
+    try {
+      const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pass == null ? '' : pass)), { name: 'PBKDF2' }, false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: bytes(RECORD.salt), iterations: RECORD.iterations, hash: 'SHA-256' }, baseKey, 256);
+      const aesKey = await crypto.subtle.importKey('raw', bits, { name: 'AES-GCM' }, false, ['decrypt']);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(RECORD.iv), additionalData: new TextEncoder().encode(AAD), tagLength: 128 }, aesKey, bytes(RECORD.ct));
+      const token = new TextDecoder().decode(plain).trim();
+      if (!token) {
+        const e = new Error('内置凭证为空');
+        e.code = 'WRONG_KEY';
+        throw e;
+      }
+      return token;
+    } catch (e) {
+      if (e && e.code === 'NO_CRYPTO') throw e;
+      const err = new Error('编辑密钥不正确');
+      err.code = 'WRONG_KEY';
+      throw err;
+    }
+  }
+  return { AAD, RECORD, available, open };
+})();
+
+/* ===================== 云端同步状态机（固定仓库/路径，仅内存 Token） ===================== */
 const Sync = (() => {
-  let cfg = Persistence.loadConfig();
+  const cfg = { repo: SYNC_TARGET.owner + '/' + SYNC_TARGET.repo, branch: SYNC_TARGET.branch, path: SYNC_TARGET.path, token: '' };
   let dirty = false;
   let publishing = false;
-  let pending = false;
   let hasRemote = false;
   let lastError = '';
   let remoteError = '';
@@ -1011,14 +1189,14 @@ const Sync = (() => {
   let remoteUpdatedAt = '';
   let lastCommitUrl = '';
   let status = 'local';
-  let timer = null;
   let polling = false;
   const listeners = [];
 
   function onChange(fn) { listeners.push(fn); }
   function emit() { listeners.forEach(fn => fn()); }
-  function configured() { return !!(cfg.token && Persistence.parseRepo(cfg.repo)); }
+  function configured() { return !!cfg.token; }
   function isHttp() { return /^https?:$/.test(location.protocol); }
+  function serialize(data) { return JSON.stringify(data, null, 2) + '\n'; }
 
   function refreshStatus() {
     let s;
@@ -1043,16 +1221,11 @@ const Sync = (() => {
     return { data: DataModel.normalize(raw), stripped: stripped };
   }
 
-  function scheduleAuto() {
-    clearTimeout(timer);
-    timer = setTimeout(() => { publish('auto'); }, CONST.AUTOSAVE_MS);
-  }
-
+  // 只在解锁（持有 Token）后才允许编辑；任何本地修改只标脏，绝不自动写 GitHub
   function onLocalEdit() {
     dirty = true;
     lastError = '';
     refreshStatus();
-    if (configured()) scheduleAuto();
   }
 
   function commitMessage() {
@@ -1063,23 +1236,55 @@ const Sync = (() => {
   async function publish(mode) {
     mode = mode || 'manual';
     if (!configured()) {
-      if (mode === 'manual') Toast.show('请先填写 GitHub 仓库与 Token', true);
+      if (mode === 'manual') Toast.show('请先点击“编辑”并输入编辑密钥解锁内置同步', true);
       return false;
     }
-    if (publishing) { pending = true; return false; }
-    clearTimeout(timer);
+    if (publishing) return false;
+    if (mode === 'manual' && !dirty) { Toast.show('当前没有需要发布的修改'); return false; }
     publishing = true;
+    lastError = '';
     refreshStatus();
     const stamp = Store.get().updatedAt;
+    const payload = serialize(Store.get());
     let ok = false;
     try {
-      const res = await GitHubApi.publish(cfg, JSON.stringify(Store.get(), null, 2), commitMessage());
+      // 发布前读取远端真实内容做冲突检测，避免多端共用内置凭证时静默覆盖
+      const remote = await GitHubApi.getRemote(cfg);
+      const remoteData = remote.data;
+      if (remoteData) {
+        const sameContent = serialize(remoteData) === serialize(Store.get());
+        const knownBase = !!remoteUpdatedAt && remoteData.updatedAt === remoteUpdatedAt;
+        if (sameContent) {
+          hasRemote = true;
+          remoteUpdatedAt = remoteData.updatedAt;
+          lastError = '';
+          dirty = false;
+          publishing = false;
+          refreshStatus();
+          if (mode === 'manual') Toast.show('线上已是最新，无需发布');
+          return true;
+        }
+        if (!knownBase) {
+          publishing = false;
+          refreshStatus();
+          const go = await Dialog.confirm('线上数据已在其他设备更新（线上 ' + (remoteData.updatedAt || '未知') + '）。继续发布会用当前页面内容覆盖线上数据，确定继续？', { title: '检测到线上数据变化', okText: '覆盖并发布', danger: false });
+          if (!go) {
+            lastError = '检测到线上数据变化，已取消发布';
+            refreshStatus();
+            return false;
+          }
+          publishing = true;
+          lastError = '';
+          refreshStatus();
+        }
+      }
+      const res = await GitHubApi.publish(cfg, payload, commitMessage(), remoteData && remote.file ? remote.file.sha : '');
       hasRemote = true;
       lastPublishedAt = new Date().toISOString();
-      remoteUpdatedAt = Store.get().updatedAt;
+      remoteUpdatedAt = stamp;
       lastCommitUrl = (res && res.commit && res.commit.html_url) || '';
-      if (Store.get().updatedAt === stamp) dirty = false; // 发布期间若有新修改，保持待发布
       lastError = '';
+      dirty = Store.get().updatedAt !== stamp; // 发布期间若又有新修改，保持待发布但绝不自动补发
       ok = true;
     } catch (e) {
       lastError = e.message || String(e);
@@ -1087,18 +1292,24 @@ const Sync = (() => {
     publishing = false;
     refreshStatus();
     if (mode === 'manual') {
-      Toast.show(ok ? '已提交到 GitHub' : '发布失败：' + lastError, !ok);
+      Toast.show(ok ? '已发布到 GitHub' : '发布失败：' + lastError, !ok);
     }
-    if (pending) { pending = false; scheduleAuto(); }
     return ok;
   }
 
   async function poll() {
-    if (!isHttp() || publishing || document.visibilityState === 'hidden') return;
+    if (publishing || document.visibilityState === 'hidden') return;
+    if (!isHttp() && !configured()) return;
     if (polling) return;
     polling = true;
     try {
-      const r = await fetchRemote();
+      let r;
+      if (configured()) {
+        const remote = await GitHubApi.getRemote(cfg);
+        r = remote.data ? { data: remote.data, stripped: false } : null;
+      } else {
+        r = await fetchRemote();
+      }
       remoteError = '';
       if (r) {
         const remote = r.data;
@@ -1121,21 +1332,27 @@ const Sync = (() => {
   }
 
   async function pull() {
-    if (!isHttp()) { Toast.show('仅线上可用', true); return; }
-    if (dirty && !(await Dialog.confirm('将覆盖本地未发布修改，继续？', { title: '拉取线上版本' }))) return;
+    if (!isHttp() && !configured()) { Toast.show('仅线上可用', true); return; }
+    if (dirty && !(await Dialog.confirm('将覆盖当前页面未发布的修改，继续？', { title: '拉取线上版本' }))) return;
     try {
-      const r = await fetchRemote();
+      let r = null;
+      if (configured()) {
+        // 持 Token 时直接走 Contents API，避免 GitHub Pages 延迟导致拉到旧数据
+        const remote = await GitHubApi.getRemote(cfg);
+        if (remote.data) r = { data: remote.data, stripped: false };
+      } else {
+        r = await fetchRemote();
+      }
       remoteError = '';
       if (!r) { Toast.show('未找到线上数据', true); refreshStatus(); return; }
       const remote = r.data;
       hasRemote = true;
       remoteUpdatedAt = remote.updatedAt;
-      dirty = !!r.stripped; // 线上若含旧预置事项，清洗后待重新发布
+      dirty = false;
       lastError = '';
       Store.set(remote, 'remote');
       refreshStatus();
-      Toast.show('已拉取线上版本');
-      if (dirty && configured()) scheduleAuto();
+      Toast.show('已拉取线上版本（尚未发布的本地修改已被覆盖）');
     } catch (e) {
       remoteError = e.message || String(e);
       refreshStatus();
@@ -1154,16 +1371,15 @@ const Sync = (() => {
       hasRemote = true;
       remoteUpdatedAt = remote.updatedAt;
       if (isoTime(remote.updatedAt) >= isoTime(initial.updatedAt)) {
-        dirty = !!r.stripped; // 线上若含旧预置事项，清洗后待重新发布
+        dirty = false;
         Store.set(remote, 'remote');
       } else {
-        dirty = true; // 本地新于线上（未发布修改）
+        dirty = true; // 本机草稿新于线上：只标脏，等待用户解锁后手动发布
       }
     } else {
-      dirty = !!draft; // 有本地草稿但线上还没有数据文件
+      dirty = !!draft; // 有本机草稿但线上不可用：只标脏，不自动发布
     }
     refreshStatus();
-    if (configured() && dirty) scheduleAuto(); // 有未发布的本机修改时自动补发
     if (isHttp()) {
       setInterval(poll, CONST.POLL_MS);
       document.addEventListener('visibilitychange', () => {
@@ -1172,15 +1388,14 @@ const Sync = (() => {
     }
   }
 
-  function setConfig(next) {
-    cfg = next;
-    Persistence.saveConfig(cfg);
-    if (configured() && dirty) scheduleAuto();
+  function setToken(token) {
+    cfg.token = String(token || '');
+    lastError = '';
     refreshStatus();
   }
   function clearToken() {
     cfg.token = '';
-    Persistence.saveConfig(cfg);
+    lastError = '';
     refreshStatus();
   }
   function state() {
@@ -1190,8 +1405,8 @@ const Sync = (() => {
     };
   }
   return {
-    onChange, boot, onLocalEdit, publish, pull, setConfig, clearToken, state,
-    getCfg() { return cfg; }, fetchRemote, scheduleAuto
+    onChange, boot, onLocalEdit, publish, pull, setToken, clearToken, state,
+    getCfg() { return cfg; }, fetchRemote
   };
 })();
 
@@ -1226,6 +1441,11 @@ const Store = {
     it.name = it.name.trim().slice(0, 80) || '未命名事项';
     it.note = it.note.slice(0, 300);
     it.start = Dates.normalize(it.start);
+    if (patch.color !== undefined) {
+      const color = Colors.normalize(patch.color);
+      if (color) it.color = color;
+      else delete it.color;
+    }
     if (!CONST.PRIORITIES.includes(it.priority)) it.priority = '中';
     if (!CONST.STATUSES.includes(it.status)) it.status = '未开始';
     if (!it.phaseId || !this.phase(it.phaseId)) it.phaseId = this.data.phases[0].id;
@@ -1233,7 +1453,12 @@ const Store = {
   },
   addItem(fields) {
     const base = DataModel.blankItem((fields && fields.phaseId) || this.data.phases[0].id);
-    const it = this._clean(fields || {}, base);
+    const patch = Object.assign({}, fields || {});
+    // 新增事项：未显式给色时，自动占用一个尚未使用的默认色档并写入该事项
+    if (!Colors.normalize(patch.color)) {
+      patch.color = Colors.nextDefault(this.data.items.map(it => Colors.effective(it, this.data.items)));
+    }
+    const it = this._clean(patch, base);
     it.id = base.id;
     this.data.items.push(it);
     this._commit();
@@ -1244,7 +1469,7 @@ const Store = {
     if (idx < 0) return false;
     const next = this._clean(patch, this.data.items[idx]);
     const prev = this.data.items[idx];
-    const same = Object.keys(next).every(k => {
+    const same = Object.keys(next).length === Object.keys(prev).length && Object.keys(next).every(k => {
       if (Array.isArray(next[k])) return Array.isArray(prev[k]) && next[k].length === prev[k].length && next[k].every((v, i) => v === prev[k][i]);
       return next[k] === prev[k];
     });
@@ -1358,14 +1583,6 @@ const Store = {
     if (this.data.markers.length !== n) { this._commit(); return true; }
     return false;
   },
-  setEditHash(hash) {
-    const h = String(hash || '').toLowerCase();
-    if (!/^[0-9a-f]{64}$/.test(h)) return false;
-    if (!this.data.auth || typeof this.data.auth !== 'object') this.data.auth = { editHash: '' };
-    this.data.auth.editHash = h;
-    this._commit();
-    return true;
-  },
   replaceAll(data) {
     const next = DataModel.normalize(data);
     next.updatedAt = new Date().toISOString();
@@ -1442,7 +1659,11 @@ const Render = (() => {
     let cls = 'local', text = '仅本机', title = '同步';
     if (st.publishing) { cls = 'publishing'; text = '发布中…'; }
     else if (st.status === 'error') { cls = 'error'; text = '发布失败'; title = st.lastError || '同步'; }
-    else if (!st.configured) { cls = 'local'; text = '仅本机'; }
+    else if (!st.configured) {
+      if (st.dirty) { cls = 'dirty'; text = '本机待发布'; title = '有本机草稿尚未发布；点击“编辑”输入密钥后可发布'; }
+      else if (st.hasRemote) { cls = 'synced'; text = '线上只读'; title = '当前为只读线上数据；点击“编辑”输入密钥后可修改'; }
+      else { cls = 'local'; text = '仅本机'; title = '本机模式；点击“编辑”输入密钥后可发布到内置仓库'; }
+    }
     else if (st.dirty) { cls = 'dirty'; text = '待发布'; }
     else if (st.hasRemote) { cls = 'synced'; text = '已同步'; }
     else { cls = 'ready'; text = '待首次发布'; }
@@ -1479,7 +1700,7 @@ const Render = (() => {
     });
     setOptions(el('fPhase'), [{ value: 'all', label: '全部阶段' }].concat(data.phases.map(p => ({ value: p.id, label: p.name }))), ui.phaseId);
     if (el('fPhase').value !== ui.phaseId) ui.phaseId = el('fPhase').value;
-    setOptions(el('fStatus'), [{ value: 'all', label: '全部状态' }].concat(CONST.STATUSES.map(s => ({ value: s, label: s }))), ui.status);
+    setOptions(el('fStatus'), [{ value: 'all', label: '全部状态' }].concat(CONST.STATUSES.map(s => ({ value: s, label: statusLabel(s) }))), ui.status);
     if (el('fStatus').value !== ui.status) ui.status = el('fStatus').value;
     const owners = (data.owners || []).slice();
     setOptions(el('fOwner'), [{ value: 'all', label: '全部负责人' }]
@@ -1529,14 +1750,14 @@ const Render = (() => {
     const done = it.status === '已完成';
     const p = Math.max(0, Math.min(100, +it.progress || 0));
     const range = it.start ? rangeText(it.start, end) : '未排期';
-    return '<div class="ev-card c' + ph.color + (done ? ' done' : '') + '" data-act="edit" data-id="' + esc(it.id) + '">' +
+    return '<div class="ev-card' + (done ? ' done' : '') + '" style="' + Colors.vars(Colors.effective(it, Store.get().items)) + '" data-act="edit" data-id="' + esc(it.id) + '">' +
       '<div class="ev-top"><span class="ev-name">' + esc(it.name) + '</span><span class="ev-range">' + esc(range) + '</span></div>' +
       '<div class="ev-meta">' +
         '<input type="checkbox" class="tick" data-act="noop" data-id="' + esc(it.id) + '" ' + (done ? 'checked' : '') + ' title="' + (done ? '取消完成' : '标记完成') + '">' +
         '<span class="ev-owner"><i class="dot c' + ph.color + '"></i>' + esc(ph.name) + '</span>' +
         (it.owners && it.owners.length ? '<span class="ev-owners">' + esc(it.owners.join('、')) + '</span>' : '') +
         '<span>' + it.days + ' 天</span>' +
-        '<span class="tag ' + (stCls[it.status] || '') + '">' + esc(it.status) + '</span>' +
+        '<span class="tag ' + (stCls[it.status] || '') + '">' + esc(statusLabel(it.status)) + '</span>' +
         '<span class="tag ' + (priCls[it.priority] || '') + '">' + esc(it.priority) + '</span>' +
         '<span class="tag ' + (cycCls[cyc] || '') + '">' + CONST.CYCLE_LABEL[cyc] + '</span>' +
         (overdue ? '<span class="tag r">逾期 ' + Schedule.overdueDays(it, today) + ' 天</span>' : '') +
@@ -1616,8 +1837,8 @@ const Render = (() => {
         const it = sg.x.it;
         const left = (sg.c0 * 100 / 7).toFixed(4);
         const width = ((sg.c1 - sg.c0 + 1) * 100 / 7).toFixed(4);
-        bars += '<i class="cal-bar c' + sg.x.ph.color + (it.status === '已完成' ? ' done' : '') +
-          '" style="left:calc(' + left + '% + 4px);width:calc(' + width + '% - 8px);top:' + (sg.lane * 8) + 'px" data-act="detail-item" data-id="' + esc(it.id) +
+        bars += '<i class="cal-bar' + (it.status === '已完成' ? ' done' : '') +
+          '" style="' + Colors.vars(Colors.effective(it, data.items)) + 'left:calc(' + left + '% + 4px);width:calc(' + width + '% - 8px);top:' + (sg.lane * 8) + 'px" data-act="detail-item" data-id="' + esc(it.id) +
           '" title="' + esc(it.name + '｜' + Dates.cn(it.start) + '–' + Dates.cn(sg.x.end)) + '"></i>';
       });
       html += '<div class="cal-week"><div class="cal-dates">' + datesHtml + '</div>' +
@@ -1635,7 +1856,7 @@ const Render = (() => {
     box.innerHTML = '<details id="unschedD"><summary>未排期事项（' + un.length + '）</summary>' +
       '<div class="ulinks">' + un.map(it => {
         const ph = phById[it.phaseId];
-        return '<button type="button" class="ulink" data-act="detail-item" data-id="' + esc(it.id) + '"><i class="dot c' + ph.color + '"></i>' + esc(it.name) + '</button>';
+        return '<button type="button" class="ulink" style="' + Colors.vars(Colors.effective(it, data.items)) + '" data-act="detail-item" data-id="' + esc(it.id) + '"><i class="dot"></i>' + esc(it.name) + '</button>';
       }).join('') + '</div></details>';
     const d = el('unschedD');
     d.open = ui.unschedOpen;
@@ -1711,8 +1932,8 @@ const Render = (() => {
         const title = it.name + '｜' + Dates.cn(it.start) + ' ~ ' + Dates.cn(end) + '（' + it.days + ' 天）｜进度 ' + prog + '%｜' + it.status + (ownerTxt ? '｜' + ownerTxt : '');
         rows += '<div class="g-row" data-id="' + esc(it.id) + '">' +
           '<div class="g-name"><b>' + esc(it.name) + '</b><small>' + esc(ownerTxt || '未指定负责人') + ' · ' + prog + '% · ' + esc(it.status) + '</small></div>' +
-          '<div class="g-track" style="width:' + trackW + 'px"><div class="g-bar c' + p.color + (it.status === '已完成' ? ' done' : '') + (overdue ? ' overdue' : '') +
-          '" style="left:' + left + 'px;width:' + width + 'px" data-act="detail-item" data-id="' + esc(it.id) + '" title="' + esc(title) + '">' +
+          '<div class="g-track" style="width:' + trackW + 'px"><div class="g-bar' + (it.status === '已完成' ? ' done' : '') + (overdue ? ' overdue' : '') +
+          '" style="' + Colors.vars(Colors.effective(it, data.items)) + 'left:' + left + 'px;width:' + width + 'px" data-act="detail-item" data-id="' + esc(it.id) + '" title="' + esc(title) + '">' +
           '<i class="g-fill" style="width:' + prog + '%"></i><span>' + esc(it.name) + '</span></div></div></div>';
       });
     });
@@ -1734,23 +1955,23 @@ const Render = (() => {
   function dataPanel() {
     const st = Sync.state();
     const lines = [];
-    lines.push('本地保存：' + (App.lastLocalSave ? fmtTime(App.lastLocalSave) : '—'));
-    lines.push('线上版本：' + (st.remoteUpdatedAt ? fmtTime(st.remoteUpdatedAt) : (st.hasRemote ? '已读取' : '—')));
-    lines.push('上次发布：' + (st.lastPublishedAt ? fmtTime(st.lastPublishedAt) : '—'));
+    lines.push(['本地保存', App.lastLocalSave ? fmtTime(App.lastLocalSave) : '—']);
+    lines.push(['线上版本', st.remoteUpdatedAt ? fmtTime(st.remoteUpdatedAt) : (st.hasRemote ? '已读取' : '—')]);
+    lines.push(['上次发布', st.lastPublishedAt ? fmtTime(st.lastPublishedAt) : '—']);
     const statusText = {
-      local: '未配置 GitHub',
+      local: st.dirty ? '未解锁编辑（本机有未发布修改）' : (st.hasRemote ? '线上只读（未解锁编辑）' : '未解锁编辑（仅本机）'),
       ready: '待发布',
-      dirty: '待发布',
+      dirty: '待发布（仅本机修改，需手动发布）',
       publishing: '发布中…',
       synced: '已同步',
       error: '发布失败：' + st.lastError
     }[st.status] || st.status;
-    lines.push('状态：' + statusText + (st.remoteError ? '（' + st.remoteError + '）' : ''));
-    let html = lines.map(l => '<div>' + esc(l) + '</div>').join('');
+    lines.push(['同步状态', statusText + (st.remoteError ? '（' + st.remoteError + '）' : '')]);
+    let html = lines.map(l => '<div class="sync-line"><span class="sync-k">' + esc(l[0]) + '</span><span class="sync-v">' + esc(l[1]) + '</span></div>').join('');
     if (st.lastCommitUrl) html += '<div><a href="' + esc(st.lastCommitUrl) + '" target="_blank" rel="noopener">最近提交 ↗</a></div>';
     el('syncSummary').innerHTML = html;
-    el('btnPublish').disabled = !st.configured || st.publishing;
-    el('btnPull').disabled = st.publishing || !/^https?:$/.test(location.protocol);
+    el('btnPublish').disabled = !st.configured || st.publishing || !st.dirty;
+    el('btnPull').disabled = st.publishing || (!/^https?:$/.test(location.protocol) && !st.configured);
   }
 
   function phaseModal() {
@@ -1810,18 +2031,22 @@ const Render = (() => {
     const overdue = Schedule.isOverdue(it, today);
     const p = Math.max(0, Math.min(100, +it.progress || 0));
     const ownerTxt = (it.owners && it.owners.length) ? it.owners.join('、') : '—';
+    const ic = Colors.effective(it, data.items);
+    const cname = Colors.displayName(ic);
     const rows = [];
-    rows.push(['阶段', '<span class="ev-owner"><i class="dot c' + ph.color + '"></i>' + esc(ph.name) + '</span>']);
+    rows.push(['颜　色', '<span class="ev-owner"><i class="dot"></i>' + esc(cname === '自定义' ? cname + ' ' + ic : cname) + '</span>']);
+    rows.push(['阶　段', '<span class="ev-owner"><i class="dot c' + ph.color + '"></i>' + esc(ph.name) + '</span>']);
     rows.push(['负责人', esc(ownerTxt)]);
-    rows.push(['日期', it.start ? esc(Dates.cn(it.start) + ' – ' + Dates.cn(end) + '（' + it.days + ' 天）') : esc('未排期（' + it.days + ' 天）')]);
-    let stTags = '<span class="tag ' + (stCls[it.status] || '') + '">' + esc(it.status) + '</span>' +
+    rows.push(['日　期', it.start ? esc(Dates.cn(it.start) + ' – ' + Dates.cn(end) + '（' + it.days + ' 天）') : esc('未排期（' + it.days + ' 天）')]);
+    let stTags = '<span class="tag ' + (stCls[it.status] || '') + '">' + esc(statusLabel(it.status)) + '</span>' +
       ' <span class="tag ' + (priCls[it.priority] || '') + '">' + esc(it.priority) + '</span>' +
       ' <span class="tag ' + (cycCls[cyc] || '') + '">' + CONST.CYCLE_LABEL[cyc] + '</span>';
     if (overdue) stTags += ' <span class="tag r">逾期 ' + Schedule.overdueDays(it, today) + ' 天</span>';
-    rows.push(['状态', stTags]);
-    rows.push(['进度', '<span class="pbar"><i style="width:' + p + '%"></i></span> ' + p + '%']);
-    if (it.note) rows.push(['备注', esc(it.note)]);
+    rows.push(['状　态', stTags]);
+    rows.push(['进　度', '<span class="pbar"><i style="width:' + p + '%"></i></span> ' + p + '%']);
+    if (it.note) rows.push(['备　注', esc(it.note)]);
     el('detailTitle').textContent = it.name;
+    el('detailBody').style.cssText = Colors.vars(ic);
     el('detailBody').innerHTML = rows.map(r => '<div class="d-row"><span class="d-k">' + r[0] + '</span><div class="d-v">' + r[1] + '</div></div>').join('');
     openModal('detailModal');
   }
@@ -1830,10 +2055,11 @@ const Render = (() => {
     const m = Store.marker(id);
     if (!m) return;
     el('detailTitle').textContent = m.title;
+    el('detailBody').style.cssText = '';
     el('detailBody').innerHTML =
-      '<div class="d-row"><span class="d-k">类型</span><div class="d-v"><span class="tag y">◆ 标记</span></div></div>' +
-      '<div class="d-row"><span class="d-k">日期</span><div class="d-v">' + esc(Dates.cn(m.date)) + '</div></div>' +
-      (m.note ? '<div class="d-row"><span class="d-k">备注</span><div class="d-v">' + esc(m.note) + '</div></div>' : '');
+      '<div class="d-row"><span class="d-k">类　型</span><div class="d-v"><span class="tag y">◆ 标记</span></div></div>' +
+      '<div class="d-row"><span class="d-k">日　期</span><div class="d-v">' + esc(Dates.cn(m.date)) + '</div></div>' +
+      (m.note ? '<div class="d-row"><span class="d-k">备　注</span><div class="d-v">' + esc(m.note) + '</div></div>' : '');
     openModal('detailModal');
   }
 
@@ -1864,7 +2090,98 @@ function closeModal(id) {
 /* ===================== 事项编辑弹窗 ===================== */
 const Editor = (() => {
   let mode = 'new', editingId = null;
+  // 颜色编辑状态：touched=false 表示用户未动颜色（编辑旧事项时不回写 color）；auto=true 表示默认/自动色
+  let color = { touched: false, auto: true, value: '' };
   const F = () => el('itemForm').elements;
+
+  function usedColors() { const items = Store.get().items; return items.map(it => Colors.effective(it, items)); }
+  function autoValue() {
+    if (mode === 'edit' && editingId) {
+      // 预览“恢复自动”时先忽略该事项当前的显式色，再按集合级规则计算它应得的自动色
+      const items = Store.get().items;
+      const probe = items.map(x => x.id === editingId ? Object.assign({}, x, { color: '' }) : x);
+      return Colors.resolve(probe)[editingId] || Colors.autoColor(editingId);
+    }
+    return Colors.nextDefault(usedColors());
+  }
+  function currentColor() {
+    return Colors.normalize(color.value) || Colors.normalize(autoValue()) || Colors.PRESETS[0].pc;
+  }
+  function renderColor(keepHex) {
+    const value = currentColor();
+    const name = Colors.displayName(value);
+    const sw = el('colorSwatches');
+    if (sw) {
+      sw.innerHTML = Colors.PRESETS.map(p =>
+        '<button type="button" class="color-swatch' + (value === p.pc ? ' on' : '') + '" style="' + Colors.vars(p.pc) +
+        '" data-act="color-pick" data-color="' + p.pc + '" aria-label="' + esc(p.name) + '" aria-pressed="' + (value === p.pc) +
+        '" title="' + esc(p.name + ' ' + p.pc) + '"></button>'
+      ).join('');
+    }
+    const native = el('itemColorNative');
+    if (native) native.value = value;
+    const hex = el('itemColorHex');
+    if (hex) {
+      if (!keepHex) hex.value = value;
+      hex.classList.toggle('bad', !Colors.normalize(hex.value));
+      hex.removeAttribute('aria-invalid');
+    }
+    const autoBtn = document.querySelector('[data-act="color-auto"]');
+    if (autoBtn) {
+      autoBtn.classList.toggle('on', color.auto);
+      autoBtn.setAttribute('aria-pressed', String(color.auto));
+    }
+    const preview = el('itemColorPreview');
+    if (preview) {
+      preview.style.cssText = Colors.vars(value);
+      const label = (name === '自定义' ? name + ' ' + value : name);
+      const span = preview.querySelector('span');
+      if (span) span.textContent = (color.auto ? '自动 · ' : '') + label;
+      preview.setAttribute('aria-label', '当前颜色：' + label + (color.auto ? '（自动分配）' : ''));
+    }
+  }
+  function setCustom(raw, fromHex) {
+    const value = Colors.normalize(raw);
+    if (!value) return false;
+    color.touched = true;
+    color.auto = false;
+    color.value = value;
+    renderColor(fromHex === true);
+    return true;
+  }
+  function pickColor(hex) { setCustom(hex, false); }
+  function resetAuto() {
+    color.touched = true;
+    color.auto = true;
+    color.value = autoValue();
+    renderColor(false);
+  }
+  function onHexInput(t) {
+    const value = Colors.normalize(t.value);
+    if (value) {
+      color.touched = true;
+      color.auto = false;
+      color.value = value;
+      t.classList.remove('bad');
+      t.removeAttribute('aria-invalid');
+      renderColor(true);
+    } else {
+      t.classList.add('bad');
+      t.setAttribute('aria-invalid', 'true');
+    }
+  }
+  function onColorChange(ev) {
+    const t = ev && ev.target;
+    if (!t) return;
+    if (t.id === 'itemColorHex') {
+      const value = Colors.normalize(t.value);
+      if (value) setCustom(value, false);
+      else renderColor(false);
+    } else if (t.id === 'itemColorNative') {
+      const value = Colors.normalize(t.value);
+      if (value) setCustom(value, false);
+    }
+  }
 
   function phaseOptions(sel) {
     const phases = Store.get().phases;
@@ -1908,6 +2225,17 @@ const Editor = (() => {
     e.days.value = src.days || 1;
     e.progress.value = src.progress || 0;
     e.note.value = src.note || '';
+    if (item) {
+      const explicit = Colors.normalize(item.color);
+      color.touched = false;
+      color.auto = !explicit;
+      color.value = explicit || Colors.effective(item, Store.get().items);
+    } else {
+      color.touched = false;
+      color.auto = true;
+      color.value = Colors.nextDefault(usedColors());
+    }
+    renderColor(false);
     el('itemModalTitle').textContent = item ? '编辑事项' : '新增事项';
     el('progOut').textContent = (src.progress || 0) + '%';
     el('mDel').hidden = !item;
@@ -1921,7 +2249,7 @@ const Editor = (() => {
     let status = e.status.value;
     let progress = Math.max(0, Math.min(100, Math.round(+e.progress.value || 0)));
     if (status === '已完成') progress = 100;
-    return {
+    const patch = {
       name: e.name.value.trim(),
       phaseId: e.phaseId.value,
       owners: Array.prototype.map.call(el('ownerPicks').querySelectorAll('input:checked'), x => x.value),
@@ -1932,6 +2260,14 @@ const Editor = (() => {
       progress: progress,
       note: e.note.value.trim()
     };
+    if (mode === 'edit') {
+      // 编辑旧事项未触碰颜色时不返回 color，避免把自动派生色顺手写回线上数据
+      if (color.touched) patch.color = color.auto ? '' : currentColor();
+    } else {
+      // 新增时把当前预览的默认色直接落到新事项上，保证“新增即设定、各项默认不同”
+      patch.color = currentColor();
+    }
+    return patch;
   }
   function submit(ev) {
     ev.preventDefault();
@@ -1948,6 +2284,7 @@ const Editor = (() => {
     patch.name = patch.name + '（副本）';
     patch.status = '未开始';
     patch.progress = 0;
+    delete patch.color; // 副本按新增处理，由 Store.addItem 自动分配新色档
     const created = Store.addItem(patch);
     closeModal('itemModal');
     Toast.show('已复制');
@@ -1964,7 +2301,14 @@ const Editor = (() => {
   }
   function onInput(ev) {
     const t = ev.target;
-    if (!t || !t.name) return;
+    if (!t) return;
+    if (t.id === 'itemColorNative') {
+      const value = Colors.normalize(t.value);
+      if (value) setCustom(value, false);
+      return;
+    }
+    if (t.id === 'itemColorHex') { onHexInput(t); return; }
+    if (!t.name) return;
     const e = F();
     if (t.name === 'start' || t.name === 'days') syncEnd();
     if (t.name === 'progress') {
@@ -1979,7 +2323,7 @@ const Editor = (() => {
       else if (t.value === '未开始') { e.progress.value = 0; el('progOut').textContent = '0%'; }
     }
   }
-  return { open, submit, onInput, copyCurrent, deleteCurrent };
+  return { open, submit, onInput, onColorChange, pickColor, resetAuto, copyCurrent, deleteCurrent };
 })();
 
 /* ===================== 标记编辑弹窗 ===================== */
@@ -2029,6 +2373,7 @@ const Report = (() => {
     hero: '#102f3b', mint: '#96edd1', teal: '#057364', red: '#b23a2e', blue: '#1f6fe0',
     weekend: '#c0504d', amberInk: '#8a5200', amberBg: '#fff4dd', amberLine: '#e2b96a'
   };
+  // 阶段装饰色保持原有 9 色阶段色板（与页面 .c0–.c8 一致）；事项色在绘制时逐项从 Colors 解析
   const PHASE = [
     { pc: '#057364', pcs: '#e0f2ee' }, { pc: '#2f6fb5', pcs: '#e6effa' }, { pc: '#b26a00', pcs: '#fff1d6' },
     { pc: '#6a4fb3', pcs: '#efeafb' }, { pc: '#b23a2e', pcs: '#fdeceb' }, { pc: '#0e7b8c', pcs: '#e1f3f6' },
@@ -2037,6 +2382,7 @@ const Report = (() => {
   const STATUS_TAG = { '未开始': ['#eef2f2', '#5b7078'], '进行中': ['#e6effa', '#245a96'], '已完成': ['#e5f5ee', '#066a53'], '挂起': ['#fff4dd', '#8a5200'] };
   const PRI_TAG = { '高': ['#fdeceb', '#a63226'], '中': ['#e8f1f1', '#0a6059'], '低': ['#eef2f2', '#5b7078'] };
   const phColor = p => PHASE[(p && Number.isInteger(p.color) ? p.color : 0) % PHASE.length];
+  const itemColor = (it, items) => Colors.pair(Colors.effective(it, items));
 
   function rrPath(ctx, x, y, w, h, r) {
     r = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -2226,7 +2572,7 @@ const Report = (() => {
           ctx.save();
           if (it.status === '已完成') ctx.globalAlpha = 0.3;
           rrPath(ctx, bx, by, bw, 5, 2.5);
-          ctx.fillStyle = phColor(sg.x.ph).pc;
+          ctx.fillStyle = itemColor(it, data.items).pc;
           ctx.fill();
           ctx.restore();
         }
@@ -2327,7 +2673,7 @@ const Report = (() => {
       // 行内容
       let ry = bodyTop;
       rows.forEach(r => {
-        const ph = phColor(r.ph);
+        const ph = r.type === 'ph' ? phColor(r.ph) : itemColor(r.it, data.items);
         if (r.type === 'ph') {
           if (draw) { ctx.fillStyle = '#f2f8f7'; ctx.fillRect(P + 1, ry, cw - 2, 26); }
           if (draw) { rrPath(ctx, P + 12, ry + 9, 9, 9, 4.5); ctx.fillStyle = ph.pc; ctx.fill(); }
@@ -2395,6 +2741,7 @@ const Report = (() => {
       text(doneN + '/' + mine.length, W - P, y + 4, 12.5, '500', C.muted, 'right');
       y += 26;
       mine.forEach(it => {
+        const ic = itemColor(it, data.items);
         const end = Schedule.endOf(it);
         const cyc = Schedule.cycleOf(it, today);
         const overdue = Schedule.isOverdue(it, today);
@@ -2408,7 +2755,7 @@ const Report = (() => {
         if (it.owners && it.owners.length) tags.push({ text: it.owners.join('、') });
         tags.push({ text: it.days + ' 天' });
         const stT = STATUS_TAG[it.status] || STATUS_TAG['未开始'];
-        tags.push({ tag: true, text: it.status, bg: stT[0], fg: stT[1] });
+        tags.push({ tag: true, text: statusLabel(it.status), bg: stT[0], fg: stT[1] });
         const prT = PRI_TAG[it.priority] || PRI_TAG['中'];
         tags.push({ tag: true, text: it.priority, bg: prT[0], fg: prT[1] });
         tags.push({ tag: true, text: CONST.CYCLE_LABEL[cyc], bg: '#e8f1f1', fg: '#0a6059' });
@@ -2422,8 +2769,8 @@ const Report = (() => {
         }
         const noteH = noteLines.length ? (noteLines.length * 18 + 4) : 0;
         const cardH = 36 + meta.endY + noteH + 10;
-        box(P, y, cw, cardH, 10, col.pcs);
-        box(P, y, 5, cardH, 2.5, col.pc);
+        box(P, y, cw, cardH, 10, ic.pcs);
+        box(P, y, 5, cardH, 2.5, ic.pc);
         text(clip(it.name, nameMaxW, 16.5, '600'), innerX, y + 12, 16.5, '600', C.ink);
         text(range, W - P - 16, y + 14, 13, '600', '#3d5a61', 'right');
         drawFlow(meta, innerX, y + 36);
@@ -2539,61 +2886,27 @@ const App = {
     Toast.show('已恢复初始数据');
   },
 
-  fillGhForm() {
-    const c = Sync.getCfg();
-    el('ghRepo').value = c.repo || '';
-    el('ghBranch').value = c.branch || 'main';
-    el('ghPath').value = c.path || CONST.DATA_URL;
-    el('ghToken').value = c.token || '';
-  },
-
-  saveGhFromForm() {
-    const repoRaw = el('ghRepo').value.trim();
-    const token = el('ghToken').value.trim();
-    if (!repoRaw) { Toast.show('请填写仓库 owner/repo', true); el('ghRepo').focus(); return false; }
-    const parsed = Persistence.parseRepo(repoRaw);
-    if (!parsed) { Toast.show('仓库格式应为 owner/repo', true); el('ghRepo').focus(); return false; }
-    const branch = el('ghBranch').value.trim() || 'main';
-    const path = (el('ghPath').value.trim() || CONST.DATA_URL).replace(/^\/+/, '');
-    Sync.setConfig({ repo: parsed.owner + '/' + parsed.repo, branch: branch, path: path, token: token });
-    this.fillGhForm();
-    Toast.show('已保存设置' + (token ? '' : '（未填 Token）'));
-    return true;
-  },
-
   async testGh() {
-    if (!this.saveGhFromForm()) return;
-    const cfg = Sync.getCfg();
-    if (!cfg.token) { Toast.show('请先填写 Token', true); return; }
+    if (!Sync.state().configured) { Toast.show('请先点击“编辑”并输入编辑密钥解锁内置同步', true); return; }
     const out = el('ghTestOut');
-    out.textContent = '正在连接 GitHub…';
+    out.textContent = '正在测试内置 GitHub 连接…';
     try {
+      const cfg = Sync.getCfg();
       const repoInfo = await GitHubApi.getRepo(cfg);
-      let fileInfo = '';
-      try {
-        const f = await GitHubApi.getFile(cfg);
-        fileInfo = f ? '；数据文件已存在（' + cfg.path + '）' : '；数据文件尚未创建（首次发布会自动生成 ' + cfg.path + '）';
-      } catch (e2) {
-        fileInfo = '；读取数据文件失败：' + e2.message;
-      }
+      const remote = await GitHubApi.getRemote(cfg);
+      const fileInfo = remote.data
+        ? '；数据文件正常（' + remote.file.path + '，更新时间 ' + (remote.data.updatedAt || '—') + '）'
+        : '；数据文件尚未创建（首次发布会生成 ' + cfg.path + '）';
       let permWarn = '';
       if (repoInfo && repoInfo.permissions && repoInfo.permissions.push === false) {
-        permWarn = '；注意：Token 可能没有写入权限，请确认 Contents 为 Read and write';
+        permWarn = '；注意：内置凭证可能没有写入权限，请确认 Contents 为 Read and write';
       }
-      out.textContent = '连接成功：' + repoInfo.full_name + '（默认分支 ' + repoInfo.default_branch + '，当前配置分支 ' + cfg.branch + '）' + fileInfo + permWarn;
+      out.textContent = '连接成功：' + repoInfo.full_name + '（分支 ' + cfg.branch + '，路径 ' + cfg.path + '，' + (repoInfo.private ? '私有仓库' : '公开仓库') + '）' + fileInfo + permWarn;
       Toast.show('连接成功');
     } catch (e) {
       out.textContent = '连接失败：' + (e.message || String(e));
       Toast.show('连接失败：' + (e.message || String(e)), true);
     }
-  },
-
-  async clearToken() {
-    if (!(await Dialog.confirm('清除本机保存的 Token？', { title: '清除 Token', okText: '清除' }))) return;
-    Sync.clearToken();
-    this.fillGhForm();
-    el('ghTestOut').textContent = '';
-    Toast.show('Token 已清除');
   },
 
   setReport(on) {
@@ -2605,48 +2918,54 @@ const App = {
     if (ui.report) window.scrollTo(0, 0);
   },
 
-  currentEditHash() {
-    const d = Store.get();
-    return (d && d.auth && d.auth.editHash) ? d.auth.editHash : DEFAULT_EDIT_HASH;
-  },
-
   setReadonly(on) {
     ui.readonly = !!on;
     document.body.classList.toggle('readonly-mode', ui.readonly);
     el('btnEdit').hidden = !ui.readonly;
     el('btnExitEdit').hidden = ui.readonly;
-    try {
-      if (ui.readonly) sessionStorage.removeItem(CONST.KEYS.unlock);
-      else sessionStorage.setItem(CONST.KEYS.unlock, '1');
-    } catch (e) { /* 隐私模式忽略 */ }
+    // 解锁状态不持久化：刷新/重开页面后必须重新输入编辑密钥，Token 只保留在内存
+    if (ui.readonly) Sync.clearToken();
   },
 
   openPass() {
     el('passInput').value = '';
     el('passErr').textContent = '';
+    const btn = el('passSubmit');
+    if (btn) { btn.disabled = false; btn.textContent = '验证并进入编辑'; }
     openModal('passModal');
     setTimeout(() => el('passInput').focus(), 30);
   },
 
-  submitPass(ev) {
-    ev.preventDefault();
-    const val = el('passInput').value;
-    if (sha256Hex(val) === this.currentEditHash()) {
-      closeModal('passModal');
-      this.setReadonly(false);
-    } else {
-      el('passErr').textContent = '口令不正确';
-      el('passInput').select();
-    }
+  async exitEdit() {
+    if (Sync.state().dirty && !(await Dialog.confirm('还有尚未发布到 GitHub 的修改。退出编辑后修改仍保留在本机草稿，可稍后重新解锁再发布。确定退出？', { title: '退出编辑', okText: '退出编辑' }))) return;
+    this.setReadonly(true);
   },
 
-  changePass() {
-    const input = el('newPass');
-    const val = input.value;
-    if (val.length < 4 || val.length > 20) { input.focus(); Toast.show('口令需 4–20 位', true); return; }
-    Store.setEditHash(sha256Hex(val));
-    input.value = '';
-    Toast.show('口令已修改');
+  async submitPass(ev) {
+    ev.preventDefault();
+    const val = el('passInput').value;
+    if (!val) { el('passErr').textContent = '请输入编辑密钥'; el('passInput').focus(); return; }
+    const btn = el('passSubmit');
+    const oldText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '验证中…';
+    el('passErr').textContent = '';
+    try {
+      // 仅当密钥能解开内置凭证（AES-GCM 校验通过）才进入编辑并拿到内存 Token
+      const token = await Vault.open(val);
+      Sync.setToken(token);
+      closeModal('passModal');
+      this.setReadonly(false);
+      el('passInput').value = '';
+      Toast.show('已进入编辑模式');
+    } catch (e) {
+      el('passErr').textContent = (e && e.code === 'WRONG_KEY') ? '编辑密钥不正确' : (e && e.message ? e.message : '验证失败');
+      el('passInput').select();
+      el('passInput').focus();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
   },
 
   bind() {
@@ -2663,9 +2982,8 @@ const App = {
         case 'report-exit': this.setReport(false); break;
         case 'report-png': Report.exportPNG(); break;
         case 'edit-enter': this.openPass(); break;
-        case 'edit-exit': this.setReadonly(true); break;
+        case 'edit-exit': this.exitEdit(); break;
         case 'pass-close': closeModal('passModal'); break;
-        case 'save-pass': this.changePass(); break;
         case 'edit': {
           const it = Store.item(id);
           if (it) { if (ui.readonly || ui.report) Render.detailItem(id); else Editor.open(it); }
@@ -2729,14 +3047,14 @@ const App = {
         case 'm-close': closeModal('itemModal'); break;
         case 'm-copy': Editor.copyCurrent(); break;
         case 'm-del': Editor.deleteCurrent(); break;
+        case 'color-pick': Editor.pickColor(t.dataset.color); break;
+        case 'color-auto': Editor.resetAuto(); break;
         case 'publish': Sync.publish('manual'); break;
         case 'pull': Sync.pull(); break;
         case 'export': this.exportJson(); break;
         case 'import': el('importFile').click(); break;
         case 'reset': this.resetTemplate(); break;
-        case 'save-gh': this.saveGhFromForm(); break;
         case 'test-gh': this.testGh(); break;
-        case 'clear-token': this.clearToken(); break;
       }
     });
 
@@ -2744,6 +3062,7 @@ const App = {
     document.addEventListener('change', e => {
       const t = e.target;
       if (!t) return;
+      if (t.id === 'itemColorNative' || t.id === 'itemColorHex') { Editor.onColorChange(e); return; }
       if (t.classList && t.classList.contains('tick')) { if (!ui.readonly && !ui.report) Store.toggleDone(t.dataset.id); return; }
       if (t.id === 'calHideDone') { ui.calHideDone = t.checked; Render.calendar(); return; }
       if (t.id === 'fPhase') { ui.phaseId = t.value; Render.all(); return; }
@@ -2839,6 +3158,8 @@ const App = {
   },
 
   async start() {
+    // 旧版本可能在本机留下了仓库地址、明文 Token 或解锁标记：尽早清除，之后不再读写
+    Persistence.clearLegacy();
     // 数据订阅：本地变更 → 存草稿 + 触发同步；远端采用 → 存草稿；随后重绘
     Store.subscribe((data, source) => {
       if (source === 'local' || source === 'remote') {
@@ -2852,14 +3173,11 @@ const App = {
 
     if (location.protocol === 'file:') el('backOverview').hidden = false;
 
-    // 默认只读；同一标签页解锁后刷新保持编辑态，关闭标签页即恢复只读
-    let unlocked = false;
-    try { unlocked = sessionStorage.getItem(CONST.KEYS.unlock) === '1'; } catch (e) {}
-    this.setReadonly(!unlocked);
+    // 默认只读；解锁状态不持久化，任何刷新/重开都要重新校验编辑密钥
+    this.setReadonly(true);
 
     Dialog.init();
     this.bind();
-    this.fillGhForm();
 
     const draft = Persistence.loadDraft();
     if (draft && draft.savedAt) this.lastLocalSave = draft.savedAt;
