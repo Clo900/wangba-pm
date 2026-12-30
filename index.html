@@ -2375,7 +2375,7 @@ const Report = (() => {
     try {
       summaryInput.value = localStorage.getItem(summaryKey(day)) || '';
       summaryHint(false);
-    } catch {
+    } catch (e) {
       summaryInput.value = '';
       summaryHint(true);
     }
@@ -2388,7 +2388,7 @@ const Report = (() => {
       else localStorage.removeItem(summaryKey(day));
       unsaved.delete(day);
       summaryHint(false);
-    } catch {
+    } catch (e) {
       unsaved.set(day, value);
       summaryHint(true);
     }
@@ -2923,7 +2923,7 @@ const Report = (() => {
     try {
       const W = 1000;
       const mctx = document.createElement('canvas').getContext('2d');
-      const summary = summaryInput.value.trimEnd();
+      const summary = summaryInput.value.replace(/\s+$/, '');
       const totalH = Math.ceil(paint(mctx, W, false, summary));
       // 长篇总结可能超出浏览器的画布高度，必要时等比缩小，保留全部行。
       const scale = Math.min(totalH > 7000 ? 1.5 : 2, 16384 / totalH);
