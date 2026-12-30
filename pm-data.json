@@ -1,7 +1,7 @@
 {
   "version": 1,
   "title": "网吧筹备 PM 表",
-  "updatedAt": "2026-12-28T15:56:54.093Z",
+  "updatedAt": "2026-12-30T16:32:38.044Z",
   "phases": [
     {
       "id": "p-review",
@@ -12,6 +12,11 @@
       "id": "pmy7ggukg5mfn",
       "name": "宣传运营",
       "color": 0
+    },
+    {
+      "id": "pmyacklul1zpe",
+      "name": "消防装修类事项",
+      "color": 9
     }
   ],
   "owners": [
@@ -21,7 +26,7 @@
   "markers": [
     {
       "id": "mkmy7gebup460s",
-      "date": "2026-12-30",
+      "date": "2027-01-04",
       "title": "电脑设备对接",
       "note": "细聊价格"
     }
@@ -37,9 +42,9 @@
       "priority": "高",
       "start": "2026-12-28",
       "days": 3,
-      "progress": 70,
-      "status": "进行中",
-      "note": "分批次对接两家方案、对比报价和方向处理。"
+      "progress": 100,
+      "status": "已完成",
+      "note": "分批次对接两家方案、对比报价和方向处理。\n12.30：报价方案比对完毕，等待确认合作方"
     },
     {
       "id": "imy7gb4gj2yl7",
@@ -50,10 +55,10 @@
       ],
       "priority": "高",
       "start": "2026-12-29",
-      "days": 2,
-      "progress": 0,
-      "status": "未开始",
-      "note": "29确认所有方案报价比对，30日下午约三家碰头"
+      "days": 7,
+      "progress": 50,
+      "status": "进行中",
+      "note": "12.28：29确认所有方案报价比对，30日下午约三家碰头。\n12.29：方案报价比较完毕，碰头改为1.4下午。"
     },
     {
       "id": "imy7gcty53vh7",
@@ -65,9 +70,9 @@
       "priority": "中",
       "start": "2026-12-30",
       "days": 10,
-      "progress": 0,
-      "status": "未开始",
-      "note": "确定所有报价，包括线材、人工，约装修公司三方开会。"
+      "progress": 50,
+      "status": "进行中",
+      "note": "确定所有报价，包括线材、人工，约装修公司三方开会。\n12.30：基本确定合作方，等待元旦后细谈。"
     },
     {
       "id": "imy7ghk1o6ws0",
@@ -96,9 +101,18 @@
       "progress": 0,
       "status": "挂起",
       "note": "确认合作哪家品牌，需要去杭州线下确认，大概跑两家。"
+    },
+    {
+      "id": "imyaco67w2nv2",
+      "phaseId": "pmyacklul1zpe",
+      "name": "消防合同交接",
+      "owners": [],
+      "priority": "中",
+      "start": "2026-12-30",
+      "days": 1,
+      "progress": 100,
+      "status": "已完成",
+      "note": "初步顶下消防公司，合同盖章等待方案。"
     }
-  ],
-  "auth": {
-    "editHash": ""
-  }
+  ]
 }
