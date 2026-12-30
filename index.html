@@ -312,6 +312,12 @@ body.readonly-mode .ev-card .tick,
 body.report-mode .ev-card .tick{display:none}
 body.readonly-mode .cal-bar:hover,
 body.report-mode .cal-bar:hover{filter:none}
+#panel-summary .line{justify-content:space-between;gap:10px}
+#panel-summary h2{margin:0}
+#summaryDate{width:auto;color:#16323c}
+#reportSummary{display:block;margin:16px 0 12px;padding:12px 14px;font-size:16px;line-height:1.8;field-sizing:content;min-height:10em;max-height:60vh}
+#reportSummary:focus{outline:2px solid #057364;outline-offset:2px}
+#summaryHint{margin:0}
 .pass-label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#3d5a61;font-weight:600}
 .pass-label input{padding:9px 12px;font-size:16px;letter-spacing:2px}
 .pass-err{min-height:20px;margin:8px 0 0;color:#b23a2e;font-size:13px;text-align:center}
@@ -362,6 +368,7 @@ body.report-mode .cal-bar:hover{filter:none}
     <span class="hright">
       <a id="backOverview" href="../00_总览.html" hidden>‹ 返回项目总览</a>
       <button type="button" id="btnReport" data-act="report-enter">汇报模式</button>
+      <button type="button" id="btnSummary" data-act="report-summary" hidden>写总结</button>
       <button type="button" id="btnReportPng" class="primary" data-act="report-png" hidden>下载长图</button>
       <button type="button" id="btnReportExit" data-act="report-exit" hidden>退出汇报模式</button>
       <button type="button" id="btnEdit" class="primary" data-act="edit-enter">编辑</button>
@@ -484,6 +491,20 @@ body.report-mode .cal-bar:hover{filter:none}
         </div>
         <p class="help" id="ghTestOut"></p>
       </div>
+    </div>
+  </section>
+
+  <section id="panel-summary" hidden>
+    <small>04　/　汇报</small>
+    <div class="line">
+      <h2><label for="reportSummary">日工作总结</label></h2>
+      <input id="summaryDate" type="date" aria-label="总结日期" autocomplete="off">
+    </div>
+    <textarea id="reportSummary" rows="5" aria-describedby="summaryHint" autocomplete="off"
+      placeholder="记录今天完成的工作、待跟进的问题和明天的安排…"></textarea>
+    <div class="line">
+      <p class="help" id="summaryHint"></p>
+      <button type="button" class="primary" data-act="report-png">下载长图</button>
     </div>
   </section>
 
@@ -2329,8 +2350,53 @@ const MarkerEditor = (() => {
   return { open, submit, delCurrent };
 })();
 
-/* ===================== 汇报长图导出（Canvas 绘制前三个区块） ===================== */
+/* ===================== 汇报模式与长图导出 ===================== */
 const Report = (() => {
+  // 总结按日期单独保存在本机，不进入排期草稿、同步或 JSON 备份。
+  const dateInput = el('summaryDate'), summaryInput = el('reportSummary');
+  const summaryKey = day => 'linan-pm-report-summary-v1:' + day;
+  const unsaved = new Map();
+  let day = '';
+
+  function summaryHint(temporary) {
+    el('summaryHint').textContent = temporary
+      ? '浏览器无法保存草稿，请在关闭页面前下载长图。'
+      : '按日期自动保存在当前浏览器，留空时不加入长图。';
+  }
+
+  function loadSummary() {
+    day = Dates.normalize(dateInput.value) || day || Dates.today();
+    dateInput.value = day;
+    if (unsaved.has(day)) {
+      summaryInput.value = unsaved.get(day);
+      summaryHint(true);
+      return;
+    }
+    try {
+      summaryInput.value = localStorage.getItem(summaryKey(day)) || '';
+      summaryHint(false);
+    } catch {
+      summaryInput.value = '';
+      summaryHint(true);
+    }
+  }
+
+  function saveSummary() {
+    const value = summaryInput.value;
+    try {
+      if (value.trim()) localStorage.setItem(summaryKey(day), value);
+      else localStorage.removeItem(summaryKey(day));
+      unsaved.delete(day);
+      summaryHint(false);
+    } catch {
+      unsaved.set(day, value);
+      summaryHint(true);
+    }
+  }
+
+  dateInput.addEventListener('change', loadSummary);
+  summaryInput.addEventListener('input', saveSummary);
+
   const FONT = '"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif';
   const C = {
     ink: '#16323c', muted: '#4e6a71', soft: '#f2f8f7', line: '#dbe4e4',
@@ -2354,7 +2420,7 @@ const Report = (() => {
   }
 
   // draw=false 时只做排版测量，返回内容总高度
-  function paint(ctx, W, draw) {
+  function paint(ctx, W, draw, summary) {
     const P = 40, cw = W - P * 2;
     const data = Store.get();
     const today = Dates.today();
@@ -2833,6 +2899,17 @@ const Report = (() => {
         y += h + 8;
       });
     }
+    /* ---------- 日工作总结 ---------- */
+    if (summary) {
+      y += 12;
+      section('日工作总结', Dates.cn(day));
+      const pad = 20, lineH = 29;
+      const lines = wrap(summary, cw - pad * 2, 17, '500');
+      const h = lines.length * lineH + 30;
+      box(P, y, cw, h, 12, C.soft, C.line, 1);
+      lines.forEach((line, i) => text(line, P + pad, y + 18 + i * lineH, 17, '500', C.ink));
+      y += h + 10;
+    }
     /* ---------- 页脚 ---------- */
     y += 10;
     if (draw) { ctx.fillStyle = '#e6eeee'; ctx.fillRect(P, y, cw, 1); }
@@ -2846,8 +2923,10 @@ const Report = (() => {
     try {
       const W = 1000;
       const mctx = document.createElement('canvas').getContext('2d');
-      const totalH = Math.ceil(paint(mctx, W, false));
-      const scale = totalH > 7000 ? 1.5 : 2;
+      const summary = summaryInput.value.trimEnd();
+      const totalH = Math.ceil(paint(mctx, W, false, summary));
+      // 长篇总结可能超出浏览器的画布高度，必要时等比缩小，保留全部行。
+      const scale = Math.min(totalH > 7000 ? 1.5 : 2, 16384 / totalH);
       const cv = document.createElement('canvas');
       cv.width = Math.round(W * scale);
       cv.height = Math.round(totalH * scale);
@@ -2855,7 +2934,7 @@ const Report = (() => {
       ctx.scale(scale, scale);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, W, totalH);
-      paint(ctx, W, true);
+      paint(ctx, W, true, summary);
       cv.toBlob(blob => {
         if (!blob) { Toast.show('生成图片失败', true); return; }
         const d = new Date();
@@ -2872,7 +2951,7 @@ const Report = (() => {
       Toast.show('生成长图失败：' + (e.message || e), true);
     }
   }
-  return { exportPNG };
+  return { loadSummary, exportPNG };
 })();
 
 /* ===================== 入口：事件与初始化 ===================== */
@@ -2945,9 +3024,14 @@ const App = {
     ui.report = !!on;
     document.body.classList.toggle('report-mode', ui.report);
     el('btnReport').hidden = ui.report;
+    el('btnSummary').hidden = !ui.report;
+    el('panel-summary').hidden = !ui.report;
     el('btnReportPng').hidden = !ui.report;
     el('btnReportExit').hidden = !ui.report;
-    if (ui.report) window.scrollTo(0, 0);
+    if (ui.report) {
+      Report.loadSummary();
+      window.scrollTo(0, 0);
+    }
   },
 
   setReadonly(on) {
@@ -3061,6 +3145,10 @@ const App = {
         case 'goto-sync': el('panel-data').scrollIntoView({ behavior: 'smooth' }); break;
         case 'report-enter': this.setReport(true); break;
         case 'report-exit': this.setReport(false); break;
+        case 'report-summary':
+          el('panel-summary').scrollIntoView({ block: 'center' });
+          el('reportSummary').focus({ preventScroll: true });
+          break;
         case 'report-png': Report.exportPNG(); break;
         case 'edit-enter': this.openPass(); break;
         case 'edit-exit': this.exitEdit(); break;
